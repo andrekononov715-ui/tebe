@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нечёткая логика: тренажёр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday study, game with levels
+   IDEA a lab bench of graduated test tubes: each element's membership is a tube filled from 0 to 1
+   PICTURE the live tubes (bars) of sets A and B, large, under the level task
+   COLOUR ink-blue desk like the roulette, warm paper, teal for A, orange for B, green/red for right/wrong
+   TYPE Unbounded for numbers and titles, Manrope for text
+   LAYOUT level tabs across the top, task card with tubes and answer; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#11152b);--ink:light-dark(#1a1d2e,#e9e7f2);--desk:light-dark(#1f2c6e,#141c47);--paper:light-dark(#fffdf6,#1e2445);--a:light-dark(#0f8b8d,#3cc8c9);--b:light-dark(#e07a1f,#ffa552);--ok:light-dark(#1d7f49,#4fd08a);--bad:light-dark(#d8392b,#ff6a5a);--mute:light-dark(#6b6f80,#9aa0bd);--line:light-dark(#e2dccb,#2e3661)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3.5vw,44px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.desk{background:var(--desk);color:#f3f1ff}
+h1{font:700 clamp(24px,4.2vw,40px)/1.08 Unbounded,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sub{color:#cfd3f5;margin:0 0 18px;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{font:600 14px/1.2 Manrope,sans-serif;background:#ffffff1f;color:#fff;border:2px solid transparent;border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer;text-align:left}
+.tab b{font-family:Unbounded,sans-serif;margin-right:6px}
+.tab.on{background:#fffdf6;color:#1f2c6e}
+.tab.done{border-color:#4fd08a}
+.card{background:var(--paper);color:var(--ink);border-radius:8px;padding:clamp(16px,3vw,30px)}
+.lvl{font:700 13px/1 Unbounded,sans-serif;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.q{font:700 clamp(19px,2.8vw,26px)/1.2 Unbounded,sans-serif;letter-spacing:-.01em;margin:0 0 16px;text-wrap:balance}
+.tubes{display:grid;gap:8px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.2em;gap:10px;align-items:center}
+.row .nm{font-weight:700;white-space:nowrap}
+.row .v{font:700 15px/1 Unbounded,sans-serif;text-align:right;white-space:nowrap}
+.bar{height:26px;border-radius:13px;background:var(--line);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:13px;transition:width .25s}
+.bar.a i{background:var(--a)}.bar.b i{background:var(--b)}.bar.r i{background:var(--desk)}
+.bar.half::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.pair{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pair:last-child{border-bottom:0}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:-6px 0 12px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:7px;margin-right:6px;vertical-align:-2px}
+table.m{border-collapse:collapse;margin:0 18px 14px 0;font:600 15px/1 Unbounded,sans-serif}
+table.m td,table.m th{border:1px solid var(--line);padding:10px 12px;text-align:center}
+table.m th{font:700 13px Manrope,sans-serif;color:var(--mute)}
+.mats{display:flex;flex-wrap:wrap;align-items:flex-start}
+.mats caption{font:700 14px Manrope,sans-serif;text-align:left;padding-bottom:6px}
+.ans{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ans input{font:600 18px/1 Manrope,sans-serif;width:9em;min-height:48px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ans input:focus{outline:3px solid #ffd23f;border-color:var(--desk)}
+button.b{font:700 16px/1 Manrope,sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--desk);background:transparent;color:var(--ink);cursor:pointer}
+button.b.go{background:var(--desk);color:#fff}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.fb{border-radius:8px;padding:12px 14px;margin:6px 0 12px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-left:4px solid var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-left:4px solid var(--bad)}
+.fb p{margin:0 0 6px}.fb p:last-child{margin:0}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:7px;border:2px solid var(--line)}
+.dots i.on{background:var(--ok);border-color:var(--ok)}
+.theory{margin-top:18px}
+.theory summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.theory ul{margin:6px 0 0;padding-left:20px}
+.theory li{margin-bottom:6px}
+.sand{display:grid;gap:10px;margin-bottom:14px}
+.sand label{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--a)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px;margin-bottom:14px}
+.fact{border:2px solid var(--line);border-radius:8px;padding:8px 10px}
+.fact span{display:block;font-size:13px;color:var(--mute)}
+.fact b{font:700 16px/1.3 Unbounded,sans-serif}
+.goal{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.goal i{flex:none;width:20px;height:20px;border-radius:5px;border:2px solid var(--line);margin-top:2px}
+.goal.ok i{background:var(--ok);border-color:var(--ok)}
+.small{font-size:13px;color:var(--mute)}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opts button{text-align:left;font:600 16px/1.35 Manrope,sans-serif;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button.ok{border-color:var(--ok)}.opts button.bad{border-color:var(--bad)}
+@media(max-width:600px){.row,.sand label{grid-template-columns:3.4em minmax(0,1fr) 2.8em}.tab{font-size:13px}}
+</style>
+</head>
+<body>
+<section class="band desk">
+ <div class="wrap">
+  <h1>Нечёткая логика: тренажёр</h1>
+  <p class="sub">Вопросы 17–21 к зачёту. Реши 3 задачи подряд без ошибок, и уровень засчитан. Задачи каждый раз новые.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="card" id="card"></div>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap small">
+  <p><a href="./" style="color:inherit;font-weight:700">← Зачёт-рулетка по всем 45 вопросам</a></p>
+  Числа и формулы взяты из твоего конспекта к зачёту. Дробные ответы можно вводить через запятую или точку, ответ засчитывается с точностью до 0,01. Прогресс уровней сохраняется в этом браузере.
+ </div>
+</section>
+<script>
+{
+const KEY="fuzzy-trainer-v1";
+const r1=x=>Math.round(x*100)/100;
+const f=x=>String(r1(x)).replace(".",",");
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const tenth=(lo=0,hi=10)=>rnd(lo,hi)/10;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bar=(v,c,h)=>`<div class="bar ${c}${h?" half":""}"><i style="width:${v*100}%"></i></div>`;
+const tubes=(A,B)=>`<div class="key"><span><i style="background:var(--a)"></i>A</span>${B?`<span><i style="background:var(--b)"></i>B</span>`:""}</div><div class="tubes">${A.map((a,i)=>B?
+  `<div class="pair"><div class="row"><span class="nm">x${i+1}: A</span>${bar(a,"a")}<span class="v">${f(a)}</span></div><div class="row"><span class="nm">B</span>${bar(B[i],"b")}<span class="v">${f(B[i])}</span></div></div>`:
+  `<div class="row"><span class="nm">x${i+1}</span>${bar(a,"a",1)}<span class="v">${f(a)}</span></div>`).join("")}</div>`;
+const vec=n=>Array.from({length:n},()=>tenth());
+const crisp=a=>a>0.5?1:0;
+
+const LV=[
+ {n:17,t:"Зачем нужна нечёткая логика",kind:"choice",
+  theory:["1965 — Лотфи Заде, теория нечётких множеств; 1970–80-е — контроллер Мамдани","Степень от 0 до 1 показывает, насколько объект подходит под слово («жарко»)","Цикл системы: фаззификация → правила → объединение → дефаззификация (если нужен число на выходе)","Степень 0,7 ≠ вероятность 0,7: степень — «насколько подходит», вероятность — «насколько вероятно событие»"],
+  bank:[
+   ["Кто и когда предложил теорию нечётких множеств?",["Лотфи Заде, 1965","Алан Тьюринг, 1950","Фрэнк Розенблатт, 1957","Мамдани, 1975"],0,"Заде, 1965. Мамдани позже сделал на этой основе контроллер."],
+   ["μжарко(28) = 0,7. Что это значит?",["28 °C подходит под «жарко» на 0,7","С вероятностью 70% будет жарко","70% людей считают 28 °C жарким","28 °C — это точно жарко"],0,"Это степень принадлежности, а не вероятность."],
+   ["Как называется перевод измерения (27 °C) в степени «прохладно / тепло / жарко»?",["Фаззификация","Дефаззификация","Композиция","Концентрация"],0,"Фаззификация — вход в нечёткую систему. Дефаззификация — обратный шаг на выходе."],
+   ["Зачем нужна дефаззификация?",["Получить чёткое число на выходе, например скорость вентилятора","Перевести число в степени","Найти носитель множества","Сравнить два множества"],0,"Правила дают нечёткий результат, а устройству нужно одно число."],
+   ["Почему обычной логики мало для слова «жарко»?",["У понятия плавные границы, нет резкого перехода","Компьютер не умеет сравнивать числа","Температуру нельзя измерить","Обычная логика работает только с текстом"],0,"В чёткой логике 29,9 °C — «не жарко», а 30 °C — «жарко». Нечёткая логика убирает этот скачок."],
+   ["Где применяют нечёткую логику?",["Регулирование температуры и скорости в бытовой технике","Только в шахматных программах","Только для перевода текстов","Для хранения файлов"],0,"Классика — стиральные машины, кондиционеры, контроллеры."]]},
+ {n:18,t:"Множество и его характеристики",kind:"gen",
+  theory:["Универсум U — все рассматриваемые объекты; A задаётся μA(x) от 0 до 1","Носитель — элементы с μ > 0","Высота — максимальная μ; если высота 1 — множество нормальное","Точка перехода — где μ = 0,5","Ближайшее чёткое: μ > 0,5 → 1, μ < 0,5 → 0 (при 0,5 — по соглашению)"],
+  gen(){
+   const A=vec(5);if(Math.random()<.5)A[rnd(0,4)]=0.5;if(Math.random()<.4)A[rnd(0,4)]=1;
+   const h=Math.max(...A),sup=A.filter(a=>a>0).length;
+   const T=pick(["h","sup","norm","cr"]);
+   if(T==="h")return{v:tubes(A),q:"Чему равна высота множества A?",ans:h,sol:[`Высота — наибольшая степень.`,`max(${A.map(f).join("; ")}) = ${f(h)}`]};
+   if(T==="sup")return{v:tubes(A),q:"Сколько элементов в носителе A?",ans:sup,sol:[`Носитель — элементы, у которых μ > 0.`,`Нули: ${5-sup} шт., значит в носителе ${sup}.`]};
+   if(T==="norm")return{v:tubes(A),q:"Множество A нормальное? Ответь 1 (да) или 0 (нет).",ans:h===1?1:0,sol:[`Нормальное — если высота равна 1.`,`Высота = ${f(h)}, значит ${h===1?"да, нормальное":"нет, не нормальное"}.`]};
+   const i=A.findIndex(a=>a!==0.5),C=A.map(crisp);
+   return{v:tubes(A),q:`В ближайшем чётком множестве какое значение получит x${i+1}? (0 или 1)`,ans:C[i],sol:[`Округляем степень до ближайшего: больше 0,5 → 1, меньше → 0.`,`μ(x${i+1}) = ${f(A[i])} → ${C[i]}`]};
+  }},
+ {n:19,t:"Операции",kind:"gen",
+  theory:["Дополнение: 1 − a","Пересечение («и»): min(a, b); объединение («или»): max(a, b)","Дизъюнктивная сумма: max(min(a, 1−b), min(b, 1−a))","«Очень» (концентрация): a²; «более-менее» (растяжение): √a","Степень равенства: 1 − max|a − b|; включения A в B: 1 − max(max(a − b, 0))"],
+  gen(){
+   const A=vec(4),B=vec(4),i=rnd(0,3),a=A[i],b=B[i],x=`x${i+1}`;
+   const T=pick(["not","and","or","very","xor","eq","inc"]);
+   if(T==="not")return{v:tubes(A,B),q:`Дополнение A: чему равна степень ${x}?`,ans:1-a,sol:[`Дополнение: 1 − a = 1 − ${f(a)} = ${f(1-a)}`]};
+   if(T==="and")return{v:tubes(A,B),q:`A ∩ B («и»): чему равна степень ${x}?`,ans:Math.min(a,b),sol:[`Пересечение — минимум: min(${f(a)}; ${f(b)}) = ${f(Math.min(a,b))}`]};
+   if(T==="or")return{v:tubes(A,B),q:`A ∪ B («или»): чему равна степень ${x}?`,ans:Math.max(a,b),sol:[`Объединение — максимум: max(${f(a)}; ${f(b)}) = ${f(Math.max(a,b))}`]};
+   if(T==="very")return{v:tubes(A),q:`«Очень A»: чему равна степень ${x}?`,ans:a*a,sol:[`Концентрация — квадрат: ${f(a)}² = ${f(a*a)}`]};
+   if(T==="xor"){const v=Math.max(Math.min(a,1-b),Math.min(b,1-a));return{v:tubes(A,B),q:`Дизъюнктивная сумма A ⊕ B: степень ${x}?`,ans:v,sol:[`min(a, 1−b) = min(${f(a)}; ${f(1-b)}) = ${f(Math.min(a,1-b))}`,`min(b, 1−a) = min(${f(b)}; ${f(1-a)}) = ${f(Math.min(b,1-a))}`,`Берём максимум: ${f(v)}`]}}
+   if(T==="eq"){const d=A.map((v,j)=>r1(Math.abs(v-B[j]))),m=Math.max(...d);return{v:tubes(A,B),q:"Степень равенства A и B?",ans:1-m,sol:[`Разности |a − b|: ${d.map(f).join("; ")}`,`Наибольшая: ${f(m)}`,`1 − ${f(m)} = ${f(1-m)}`]}}
+   const d=A.map((v,j)=>r1(Math.max(v-B[j],0))),m=Math.max(...d);
+   return{v:tubes(A,B),q:"Степень включения A в B?",ans:1-m,sol:[`Превышения A над B, max(a − b, 0): ${d.map(f).join("; ")}`,`Наибольшее: ${f(m)}`,`1 − ${f(m)} = ${f(1-m)}`]};
+  }},
+ {n:20,t:"Расстояние и индекс нечёткости",kind:"gen",
+  theory:["Хемминг: H = Σ|aᵢ − bᵢ|; относительное H / n","Евклид: E = √(Σ(aᵢ − bᵢ)²); относительное E / √n","Ближайшее чёткое C: округляем степени до 0 или 1","Линейный индекс нечёткости: 2·H(A, C) / n; квадратичный: 2·E(A, C) / √n","Индекс = 0 у чёткого множества, = 1 если все степени 0,5"],
+  gen(){
+   const T=pick(["h","hr","e","idx"]);
+   if(T==="idx"){const A=vec(4);const C=A.map(crisp),d=A.map((a,j)=>r1(Math.abs(a-C[j]))),H=d.reduce((s,v)=>s+v,0);
+    return{v:tubes(A),q:"Линейный индекс нечёткости A?",ans:2*H/4,sol:[`Ближайшее чёткое C: (${C.join("; ")})`,`|a − c|: ${d.map(f).join(" + ")} = ${f(H)}`,`Индекс = 2 · ${f(H)} / 4 = ${f(2*H/4)}`]}}
+   const A=vec(T==="e"?2:4),B=vec(A.length),d=A.map((a,j)=>r1(Math.abs(a-B[j]))),H=r1(d.reduce((s,v)=>s+v,0));
+   if(T==="h")return{v:tubes(A,B),q:"Абсолютное расстояние Хемминга между A и B?",ans:H,sol:[`Модули разностей: ${d.map(f).join(" + ")} = ${f(H)}`]};
+   if(T==="hr")return{v:tubes(A,B),q:"Относительное расстояние Хемминга (H / n)?",ans:H/4,sol:[`H = ${d.map(f).join(" + ")} = ${f(H)}`,`H / 4 = ${f(H/4)}`]};
+   const S=d.reduce((s,v)=>s+v*v,0);
+   return{v:tubes(A,B),q:"Абсолютное евклидово расстояние между A и B?",ans:Math.sqrt(S),sol:[`Квадраты разностей: ${d.map(v=>f(v)+"²").join(" + ")} = ${f(S)}`,`√${f(S)} ≈ ${f(Math.sqrt(S))}`]};
+  }},
+ {n:21,t:"Нечёткие отношения",kind:"gen",
+  theory:["Отношение R — таблица: строка x, столбец y, в ячейке сила связи μR(x, y)","Дополнение: 1 − r; пересечение / объединение — min / max соответствующих ячеек","Обратное отношение — транспонированная матрица (x, y) → (y, x)","Максиминная композиция Q∘R: для каждого y берём min(Q(x,y), R(y,z)), из них — максимум"],
+  gen(){
+   const Q=[[tenth(),tenth()],[tenth(),tenth()]],R=[[tenth(),tenth()],[tenth(),tenth()]];
+   const mt=(M,cap,rn,cn)=>`<table class="m"><caption>${cap}</caption><tr><th></th>${cn.map(c=>`<th>${c}</th>`).join("")}</tr>${M.map((r,i)=>`<tr><th>${rn[i]}</th>${r.map(v=>`<td>${f(v)}</td>`).join("")}</tr>`).join("")}</table>`;
+   const T=pick(["comp","comp","inv","not"]),i=rnd(0,1),j=rnd(0,1);
+   if(T==="inv")return{v:`<div class="mats">${mt(Q,"Q: X × Y",["x1","x2"],["y1","y2"])}</div>`,q:`В обратном отношении Q⁻¹ чему равна ячейка (y${j+1}, x${i+1})?`,ans:Q[i][j],sol:[`Обратное — транспонирование: Q⁻¹(y${j+1}, x${i+1}) = Q(x${i+1}, y${j+1}) = ${f(Q[i][j])}`]};
+   if(T==="not")return{v:`<div class="mats">${mt(Q,"Q: X × Y",["x1","x2"],["y1","y2"])}</div>`,q:`Дополнение Q: чему равна ячейка (x${i+1}, y${j+1})?`,ans:1-Q[i][j],sol:[`1 − ${f(Q[i][j])} = ${f(1-Q[i][j])}`]};
+   const m0=Math.min(Q[i][0],R[0][j]),m1=Math.min(Q[i][1],R[1][j]);
+   return{v:`<div class="mats">${mt(Q,"Q: X × Y",["x1","x2"],["y1","y2"])}${mt(R,"R: Y × Z",["y1","y2"],["z1","z2"])}</div>`,q:`Максиминная композиция Q∘R: чему равна связь (x${i+1}, z${j+1})?`,ans:Math.max(m0,m1),
+    sol:[`Через y1: min(${f(Q[i][0])}; ${f(R[0][j])}) = ${f(m0)}`,`Через y2: min(${f(Q[i][1])}; ${f(R[1][j])}) = ${f(m1)}`,`Максимум из путей: ${f(Math.max(m0,m1))}`]};
+  }}
+];
+
+let prog={};try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){prog={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+let cur=0,task=null,state="ask",streak=0,last=null;
+
+function newTask(){
+ const L=LV[cur];state="ask";last=null;
+ if(L.kind==="choice"){const it=pick(L.bank.filter(b=>b!==task?.src)||L.bank);const idx=[0,1,2,3].sort(()=>Math.random()-.5);task={src:it,q:it[0],opts:idx.map(k=>it[1][k]),right:idx.indexOf(it[2]),sol:[it[3]]};}
+ else task=L.gen();
+ render();
+}
+function tabs(){
+ document.getElementById("tabs").innerHTML=LV.map((L,i)=>`<button class="tab${i===cur?" on":""}${prog[L.n]?" done":""}" data-l="${i}" type="button"><b>${L.n}</b>${esc(L.t)}${prog[L.n]?" ✓":""}</button>`).join("");
+}
+function render(){
+ tabs();
+ const L=LV[cur];
+ let h=`<div class="lvl"><span>Вопрос ${L.n} · ${esc(L.t)}</span><span class="dots">${[0,1,2].map(k=>`<i class="${k<streak?"on":""}"></i>`).join("")}</span></div>`;
+ h+=`<h2 class="q">${esc(task.q)}</h2>`;
+ if(task.v)h+=task.v;
+ if(L.kind==="choice"){
+  h+=`<div class="opts">${task.opts.map((o,k)=>`<button data-o="${k}" type="button" class="${state!=="ask"?(k===task.right?"ok":k===last?"bad":""):""}">${esc(o)}</button>`).join("")}</div>`;
+ }else{
+  h+=`<form class="ans" id="af"><input id="inp" inputmode="decimal" autocomplete="off" placeholder="ответ" aria-label="Ответ" ${state!=="ask"?"disabled":""} value="${state!=="ask"?esc(last??""):""}"><button class="b go" type="submit" ${state!=="ask"?"disabled":""}>Проверить</button>${state==="ask"?`<button class="b" type="button" data-a="show">Не знаю, покажи</button>`:""}</form>`;
+ }
+ if(state!=="ask"){
+  const ok=state==="ok";
+  h+=`<div class="fb ${ok?"ok":"bad"}"><p><b>${ok?"Верно!":"Неверно."}</b>${!ok&&L.kind!=="choice"?` Правильный ответ: ${f(task.ans)}`:""}</p>${task.sol.map(s=>`<p>${esc(s)}</p>`).join("")}</div>`;
+  h+=`<div class="ans"><button class="b go" data-a="next" type="button">${streak>=3?"Уровень засчитан! Ещё задачу":"Следующая задача"}</button>${streak>=3&&cur<LV.length-1?`<button class="b" data-a="lvl" type="button">Следующий уровень →</button>`:""}</div>`;
+ }
+ h+=`<details class="theory"><summary>Шпаргалка по вопросу ${L.n}</summary><ul>${L.theory.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`;
+ document.getElementById("card").innerHTML=h;
+ const inp=document.getElementById("inp");if(inp&&state==="ask")inp.focus({preventScroll:true});
+}
+function judge(ok){
+ state=ok?"ok":"bad";
+ streak=ok?streak+1:0;
+ if(streak>=3){prog[LV[cur].n]=1;save()}
+ render();
+}
+document.addEventListener("submit",e=>{
+ if(e.target.id!=="af")return;e.preventDefault();
+ const raw=document.getElementById("inp").value.trim().replace(",",".");
+ if(!raw)return;const v=parseFloat(raw);last=raw.replace(".",",");
+ judge(!isNaN(v)&&Math.abs(v-r1(task.ans))<0.011);
+});
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-l],[data-o],[data-a]");if(!t)return;
+ if(t.dataset.l){cur=+t.dataset.l;streak=0;newTask();return}
+ if(t.dataset.o&&state==="ask"){last=+t.dataset.o;judge(last===task.right);return}
+ const a=t.dataset.a;
+ if(a==="show"){last="";judge(false)}
+ else if(a==="next"){if(streak>=3)streak=0;newTask()}
+ else if(a==="lvl"){cur++;streak=0;newTask()}
+});
+cur=Math.max(0,LV.findIndex(L=>!prog[L.n]));
+newTask();
+}
+</script>
+</body>
+</html>
