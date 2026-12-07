@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сонаправленные векторы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+/* VOICE everyday study, calm explainer
+   IDEA a squared school notebook page where the vectors are drawn step by step
+   PICTURE the coordinate grid with vectors a, b, c animating, large, top of the page
+   COLOUR notebook white with blue grid, a in teal, b in orange, c in crimson
+   TYPE Manrope throughout
+   LAYOUT step caption + grid + controls stacked; works as a phone screen recording */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10162a);--ink:light-dark(#18203a,#e8ebf7);--grid:light-dark(#d6e2f5,#26304f);--axis:light-dark(#6b7894,#8792b5);--a:light-dark(#0f8b8d,#3cc8c9);--b:light-dark(#e07a1f,#ffa552);--c:light-dark(#c8102e,#ff5a73);--card:light-dark(#f3f6fc,#182039)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Manrope,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+.top{padding:14px 16px 6px;max-width:760px;width:100%;margin:0 auto}
+h1{font:800 24px/1.15 Manrope,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.task{margin:0;font-size:15px;opacity:.85}
+.fig{position:relative;flex:1;min-height:320px;max-width:760px;width:100%;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{max-width:760px;width:100%;margin:0 auto;padding:10px 16px 6px}
+.box{background:var(--card);border-radius:12px;padding:12px 14px;min-height:5.6em}
+.box b{display:block;font-size:14px;opacity:.7;margin-bottom:2px}
+.box p{margin:0;font-weight:700;font-size:18px}
+.ctl{max-width:760px;width:100%;margin:0 auto;padding:8px 16px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:700 16px Manrope,sans-serif;min-height:46px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.n{margin-left:auto;font-weight:700;opacity:.7}
+svg text{font:700 15px Manrope,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+</style>
+</head>
+<body>
+<div class="top">
+ <h1>Сонаправленные векторы: как найти c</h1>
+ <p class="task">Пример: a(6; 8), b(3; −4). Вектор c(x; y) сонаправлен с b, и |c| = |a|. Найти x + y.</p>
+</div>
+<div class="fig" id="fig"><svg id="s" aria-label="Координатная плоскость с векторами"></svg></div>
+<div class="cap"><div class="box"><b id="sn">Шаг 1 из 6</b><p id="sp"></p></div></div>
+<div class="ctl">
+ <button id="prev" type="button">← Назад</button>
+ <button id="next" class="go" type="button">Дальше →</button>
+ <button id="play" type="button">▶ Автопоказ</button>
+ <span class="n">Пример свой, не из теста</span>
+</div>
+<script>
+{
+const S=[
+ {t:"Рисуем вектор a(6; 8). Он идёт из начала координат в точку (6; 8).",show:["a"]},
+ {t:"Длина a: |a| = √(6² + 8²) = √(36 + 64) = √100 = 10.",show:["a","ra"]},
+ {t:"Рисуем b(3; −4). Его длина: |b| = √(9 + 16) = √25 = 5.",show:["a","ra","b","rb"]},
+ {t:"Сонаправленный с b — значит, c лежит на той же прямой и смотрит туда же: c = k·b, где k > 0.",show:["a","b","line"]},
+ {t:"Растягиваем b в k раз, пока длина не станет как у a: k = |a| / |b| = 10 / 5 = 2.",show:["a","b","line","c","circle"],grow:1},
+ {t:"c = 2·b = (6; −8). Проверка: |c| = √(36 + 64) = 10 ✓. Ответ: x + y = 6 + (−8) = −2.",show:["a","b","c","circle","cl"]}
+];
+const s=document.getElementById("s"),sp=document.getElementById("sp"),sn=document.getElementById("sn");
+let i=0,k=1,anim=null,timer=null;
+const red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const xmin=-11,xmax=11,ymin=-11,ymax=11;
+ const u=Math.min((W-24)/(xmax-xmin),(H-16)/(ymax-ymin));
+ const ox=W/2,oy=H/2,X=x=>ox+x*u,Y=y=>oy-y*u;
+ const st=S[i],on=n=>st.show.includes(n);
+ let g="";
+ for(let x=xmin;x<=xmax;x++)g+=`<line x1="${X(x)}" y1="${Y(ymin)}" x2="${X(x)}" y2="${Y(ymax)}" stroke="var(--grid)" stroke-width="1"/>`;
+ for(let y=ymin;y<=ymax;y++)g+=`<line x1="${X(xmin)}" y1="${Y(y)}" x2="${X(xmax)}" y2="${Y(y)}" stroke="var(--grid)" stroke-width="1"/>`;
+ g+=`<line x1="${X(xmin)}" y1="${oy}" x2="${X(xmax)}" y2="${oy}" stroke="var(--axis)" stroke-width="2"/><line x1="${ox}" y1="${Y(ymin)}" x2="${ox}" y2="${Y(ymax)}" stroke="var(--axis)" stroke-width="2"/>`;
+ g+=`<text x="${X(xmax)-4}" y="${oy-8}" text-anchor="end" fill="var(--axis)">x</text><text x="${ox+8}" y="${Y(ymax)+16}" fill="var(--axis)">y</text>`;
+ for(const v of [2,4,6,8,10,-2,-4,-6,-8,-10])if(u>14||v%4===0){g+=`<text x="${X(v)}" y="${oy+18}" text-anchor="middle" fill="var(--axis)" style="font-size:12px">${v}</text><text x="${ox-6}" y="${Y(v)+4}" text-anchor="end" fill="var(--axis)" style="font-size:12px">${v}</text>`}
+ if(on("circle"))g+=`<circle cx="${ox}" cy="${oy}" r="${10*u}" fill="none" stroke="var(--a)" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>`;
+ if(on("line"))g+=`<line x1="${X(-7.5)}" y1="${Y(10)}" x2="${X(7.5)}" y2="${Y(-10)}" stroke="var(--b)" stroke-width="2" stroke-dasharray="3 6" opacity=".8"/>`;
+ const arr=(x,y,c,lab,lx,ly)=>{const L=Math.hypot(x,y)*u;if(L<2)return"";const ang=Math.atan2(-y,x),h=Math.min(16,L/2);
+  const ex=X(x),ey=Y(y),p1=[ex-h*Math.cos(ang-0.4),ey-h*Math.sin(ang-0.4)],p2=[ex-h*Math.cos(ang+0.4),ey-h*Math.sin(ang+0.4)];
+  return `<line x1="${ox}" y1="${oy}" x2="${ex-h*0.6*Math.cos(ang)}" y2="${ey-h*0.6*Math.sin(ang)}" stroke="${c}" stroke-width="5" stroke-linecap="round"/><polygon points="${ex},${ey} ${p1} ${p2}" fill="${c}"/>`+(lab?`<text x="${X(x)+lx}" y="${Y(y)+ly}" fill="${c}">${lab}</text>`:"")};
+ if(on("a"))g+=arr(6,8,"var(--a)","a(6; 8)"+(on("ra")?"  |a| = 10":""),10,-6);
+ if(on("c"))g+=arr(3*k,-4*k,"var(--c)",k>=2?(on("cl")?"c(6; −8)  |c| = 10":"c = 2·b"):`c = ${k.toFixed(1).replace(".",",")}·b`,12,10);
+ if(on("b"))g+=arr(3,-4,"var(--b)","b(3; −4)"+(on("rb")?"  |b| = 5":""),12,4);
+ s.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+function go(n){
+ i=Math.max(0,Math.min(S.length-1,n));sp.textContent=S[i].t;sn.textContent=`Шаг ${i+1} из ${S.length}`;
+ cancelAnimationFrame(anim);
+ if(S[i].grow&&!red){k=1;const t0=performance.now();const f=t=>{k=Math.min(2,1+(t-t0)/1800);draw();if(k<2)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+ else{k=S[i].show.includes("c")?2:1;draw()}
+}
+function stop(){clearInterval(timer);timer=null;document.getElementById("play").textContent="▶ Автопоказ"}
+document.getElementById("next").addEventListener("click",()=>{stop();go(i+1)});
+document.getElementById("prev").addEventListener("click",()=>{stop();go(i-1)});
+document.getElementById("play").addEventListener("click",function(){
+ if(timer){stop();return}
+ this.textContent="⏸ Пауза";go(0);
+ timer=setInterval(()=>{if(i>=S.length-1){stop();return}go(i+1)},4500);
+});
+go(0);
+}
+</script>
+</body>
+</html>
