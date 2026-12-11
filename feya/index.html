@@ -198,8 +198,8 @@ const HEROES = {
 
 const LET = 'ABCDEF';
 let answers = [], gender = 'g', fullName = '';
-// Telegram-бот, который присылает результат (ник без @). Пусто — кнопка скрыта
-const BOT = '';
+// Telegram организатора (ник без @): результат отправляют ему в личку. Пусто — кнопка скрыта
+const ME = 'derzko2008';
 // канал, куда уходят результаты для бота (ntfy.sh)
 const TOPIC = 'winx-tebe-e3f91c792f61d221';
 const app = document.getElementById('app');
@@ -264,11 +264,12 @@ function checkName(){
   result();
 }
 
-// короткий код для ссылки на бота: пол + буква + имя в base64url (лимит Telegram — 64 символа)
-function startCode(letter){
-  const b=new TextEncoder().encode(fullName); let bin=''; b.forEach(x=>bin+=String.fromCharCode(x));
-  const b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  return (gender+letter+b64).slice(0,64);
+// открыть личку организатора с готовым текстом результата
+function toMe(){
+  const S=SET(), h=S[window.lastRes];
+  const msg = `✨ Я ${gender==='b'?'прошёл':'прошла'} тест «Кто из Винкс внутри тебя?»\n👤 ${fullName}\n${h.emoji} Мой результат: ${h.name} — ${h.title}`;
+  navigator.clipboard && navigator.clipboard.writeText(msg).catch(()=>{});
+  location.href = `https://t.me/${ME}?text=${encodeURIComponent(msg)}`;
 }
 
 function result(){
@@ -278,6 +279,7 @@ function result(){
   answers.forEach(l=>cnt[l]++);
   const order = Object.keys(cnt).sort((a,b)=> cnt[b]-cnt[a] || lastIndex(b)-lastIndex(a));
   const main = S[order[0]], second = S[order[1]];
+  window.lastRes = order[0];
   const mix = cnt[order[1]]>0 && cnt[order[0]]-cnt[order[1]]<=1;
 
   app.innerHTML = `<div class="card" style="--c:${main.color}">
@@ -292,8 +294,8 @@ function result(){
     ${mix?`<div class="box"><b>${second.emoji} С ноткой:</b> в тебе есть что-то и от ${second.name} — ${second.tags.join(', ')}.</div>`:''}
     <div class="bars">${order.map(k=>`<div class="bar"><span class="n">${S[k].emoji} ${S[k].name}</span><span class="t"><i style="width:${cnt[k]*10}%;background:${S[k].color}"></i></span><span>${cnt[k]*10}%</span></div>`).join('')}</div>
     <p class="sub" id="stat" style="font-size:14px;margin-bottom:14px"></p>
-    ${BOT?`<a class="btn" style="text-align:center;text-decoration:none;margin-bottom:10px" href="https://t.me/${BOT}?start=${startCode(order[0])}" target="_blank">📩 Получить результат в Telegram</a>
-    <p class="sub" style="font-size:13px;margin:-2px 0 12px">Там же можно отправить своё фото 📸</p>`:''}
+    ${ME?`<button class="btn" style="margin-bottom:10px" onclick="toMe()">📩 Отправить результат в Telegram</button>
+    <p class="sub" style="font-size:13px;margin:-2px 0 12px">Откроется чат с организатором — нажми «Отправить» и, если хочешь, прикрепи своё фото 📸</p>`:''}
     <button class="btn ghost" onclick="share()">Поделиться 💫</button>
     <button class="btn ghost" onclick="start()">Пройти ещё раз</button>
   </div>`;
