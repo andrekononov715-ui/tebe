@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Какая фея скрывается внутри тебя?</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;color:#fff;
+ background:radial-gradient(circle at 20% 10%,#5b2a86 0,transparent 50%),radial-gradient(circle at 80% 90%,#1e3a8a 0,transparent 55%),#140c2b;overflow-x:hidden}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 18px 40px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:26px 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.35);animation:pop .5s ease}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+h1{font-size:28px;line-height:1.2;text-align:center;margin-bottom:12px;background:linear-gradient(90deg,#ffd6f5,#c4b5fd,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;opacity:.85;line-height:1.5;margin-bottom:22px}
+.wand{font-size:64px;text-align:center;margin-bottom:10px;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-8deg)}}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:700;color:#2a0f45;cursor:pointer;
+ background:linear-gradient(90deg,#f9a8d4,#c4b5fd,#93c5fd);box-shadow:0 6px 20px rgba(196,181,253,.4);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;margin-top:10px;font-size:16px}
+.prog{height:8px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#f9a8d4,#a5f3fc);border-radius:8px;transition:width .4s}
+.qn{font-size:13px;opacity:.7;margin-bottom:14px}
+.q{font-size:21px;font-weight:700;line-height:1.3;margin-bottom:18px}
+.opt{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;
+ border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.35;margin-bottom:10px;cursor:pointer;transition:background .2s,transform .15s}
+.opt:active{transform:scale(.98)}
+.opt.sel{background:rgba(249,168,212,.35);border-color:#f9a8d4}
+.back{background:none;border:0;color:#fff;opacity:.6;font-size:15px;margin-top:6px;cursor:pointer}
+.res-emoji{font-size:90px;text-align:center;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 25px var(--c))}
+.res-pre{text-align:center;opacity:.8;margin-top:8px}
+.res-name{text-align:center;font-size:30px;font-weight:800;margin:4px 0 14px;color:var(--c);text-shadow:0 0 18px var(--c)}
+.res-text{line-height:1.55;margin-bottom:14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+.tags span{border:1px solid var(--c);border-radius:20px;padding:5px 12px;font-size:14px}
+.box{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;margin-bottom:10px;line-height:1.45;font-size:15px}
+.box b{color:var(--c)}
+.bars{margin:16px 0}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+.bar .n{width:130px;flex-shrink:0}
+.bar .t{flex:1;height:8px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.spark{position:fixed;pointer-events:none;z-index:5;font-size:18px;animation:spark 1.4s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap" id="app"></div>
+
+<script>
+// Шесть фей: буква ответа A–F = одна фея
+const FAIRIES = {
+  A:{name:'Фея Сияния', emoji:'🌟', color:'#fcd34d',
+     text:'Ты — настоящая звезда! Там, где ты появляешься, становится ярче и веселее. Ты умеешь зажечь людей, не боишься быть на виду и заряжаешь всех вокруг своей энергией.',
+     tags:['харизма','лидерство','энергия'],
+     power:'Озаряет любую компанию и превращает обычный день в праздник.',
+     tip:'Иногда давай засиять и другим — от этого твой свет становится только ярче.'},
+  B:{name:'Фея Луны', emoji:'🌙', color:'#c4b5fd',
+     text:'Ты тонко чувствуешь людей и видишь то, что скрыто от других. Тебе доверяют секреты, а рядом с тобой хочется быть честным. Ты ценишь глубокие разговоры и настоящую близость.',
+     tags:['эмпатия','интуиция','искренность'],
+     power:'Читает сердца и мирит даже тех, кто давно поссорился.',
+     tip:'Не забывай заботиться и о своих чувствах так же бережно, как о чужих.'},
+  C:{name:'Фея Цветов', emoji:'🌸', color:'#f9a8d4',
+     text:'Ты — тепло и уют. Ты заботишься о близких, животных и природе, защищаешь слабых и всегда приходишь на помощь. С тобой спокойно, как дома под пледом с чаем.',
+     tags:['доброта','забота','нежность'],
+     power:'Исцеляет добрым словом и оживляет всё, к чему прикасается.',
+     tip:'Помни: «нет» — тоже забота, и в первую очередь о себе.'},
+  D:{name:'Фея Мечты', emoji:'🦋', color:'#a5f3fc',
+     text:'Ты живёшь в своём волшебном ритме и видишь мир ярче остальных. Воображение, музыка и творчество — твоя стихия, а идеи, которые приходят тебе «из облаков», часто оказываются гениальными.',
+     tags:['творчество','фантазия','свобода'],
+     power:'Превращает мечты в реальность и раскрашивает серые будни.',
+     tip:'Записывай свои идеи — среди них точно есть те, что изменят мир.'},
+  E:{name:'Фея Звёздной Мудрости', emoji:'🔮', color:'#93c5fd',
+     text:'Ты — голос разума в любой ситуации. Ты всё продумываешь, раскладываешь по полочкам и даёшь самые точные советы. На тебя можно положиться, когда другие теряют голову.',
+     tags:['логика','надёжность','спокойствие'],
+     power:'Видит решение там, где другие видят тупик.',
+     tip:'Иногда позволяй себе действовать по велению сердца — это тоже мудро.'},
+  F:{name:'Фея Огня', emoji:'🔥', color:'#fb923c',
+     text:'Ты смелая, решительная и не боишься вызовов. Ты первым(ой) идёшь вперёд, зовёшь друзей на приключения и не сдаёшься. Для тебя лучше попробовать и ошибиться, чем жалеть, что не рискнул(а).',
+     tags:['смелость','драйв','свобода'],
+     power:'Зажигает в других отвагу и ведёт за собой в любое приключение.',
+     tip:'Сила огня — не только в пламени, но и в тепле: береги тех, кто идёт рядом.'}
+};
+
+// Вопросы теста (как на листе)
+const QUESTIONS = [
+  {q:'Что тебя по-настоящему бесит в людях?', a:[
+    'Когда кто-то стесняется заявить о себе',
+    'Когда скрывают эмоции и врут «всё норм»',
+    'Когда обижают слабых и беззащитных',
+    'Когда всё делают «по шаблону», без фантазии',
+    'Когда говорят глупости, не подумав',
+    'Когда сдаются, едва начав']},
+  {q:'Тебе предложили возглавить команду. Твоя реакция?', a:[
+    'Соглашусь — люблю быть впереди и вести за собой',
+    'Соглашусь, если команда «своя» и атмосфера тёплая',
+    'Соглашусь, если смогу заботиться о людях в команде',
+    'Соглашусь, если можно придумать что-то нестандартное',
+    'Соглашусь, но сначала составлю план и распределю роли',
+    'Соглашусь — люблю вызов и ответственность']},
+  {q:'Какой комплимент тебе приятнее всего услышать?', a:[
+    '«С тобой никогда не скучно!»',
+    '«Ты чувствуешь людей как никто»',
+    '«Рядом с тобой спокойно и тепло»',
+    '«У тебя невероятное воображение»',
+    '«На тебя можно положиться в любой ситуации»',
+    '«Ты не боишься идти против всех, если прав»']},
+  {q:'Твой идеальный вечер?', a:[
+    'Тусовка, музыка, внимание и много общения',
+    'Разговор по душам у воды с близким человеком',
+    'Время на природе, с питомцами или заботой о близких',
+    'Наушники, любимая музыка и творчество/рисование',
+    'Интересная книга, документалка или новая головоломка',
+    'Спорт, поход или что-то с адреналином']},
+  {q:'Как ты обычно реагируешь на критику?', a:[
+    'Могу обидеться, но потом докажу, что я прав(а)',
+    'Расстроюсь, но постараюсь понять чувства критика',
+    'Приму близко к сердцу, буду переживать молча',
+    'Пропущу мимо ушей — я живу своим ритмом',
+    'Спокойно разберу по пунктам, что справедливо, а что нет',
+    'Разозлюсь и захочу доказать делом']},
+  {q:'Что бы ты взял(а) в путешествие на необитаемый остров?', a:[
+    'Хорошее настроение и что-то яркое — пусть все видят',
+    'Дневник и фотоаппарат — ловить моменты и чувства',
+    'Аптечку, семена и что-то для животных',
+    'Плейлист и блокнот для идей',
+    'Мультитул и инструкцию по выживанию',
+    'Верёвку, спички и смелость']},
+  {q:'Какая фраза тебе ближе?', a:[
+    '«Если не я, то кто же?»',
+    '«Сначала почувствуй, потом решай»',
+    '«Заботиться — это не слабость»',
+    '«Правила созданы, чтобы их переосмыслять»',
+    '«Нет проблемы, которую нельзя разложить на части»',
+    '«Лучше сделать и пожалеть, чем не сделать»']},
+  {q:'Твой стиль в одежде?', a:[
+    'Ярко, заметно, со вкусом — пусть все видят',
+    'Легко и подвижно, чтобы было удобно двигаться',
+    'Мягко, уютно, с природными мотивами',
+    'Необычно, с аксессуарами и «изюминкой»',
+    'Аккуратно, строго, продуманно',
+    'Дерзко, спортивно, с характером']},
+  {q:'В компании друзей ты чаще всего…', a:[
+    'Душа компании, заводила',
+    'Тот, кто мирит и чувствует настроение',
+    'Тот, кто заботится: принесёт плед, чай, поддержит',
+    'Тот, кто витает в облаках, но выдаёт гениальные идеи',
+    'Тот, кто трезво оценивает ситуацию и даёт совет',
+    'Тот, кто подбивает на приключения']},
+  {q:'Что для тебя самое страшное?', a:[
+    'Быть незамеченным(ой)',
+    'Потерять связь с близкими и их доверие',
+    'Причинить кому-то боль или не уберечь',
+    'Жить без вдохновения и творчества',
+    'Потерять контроль и логику в важный момент',
+    'Проиграть, не попробовав']}
+];
+
+const LET = 'ABCDEF';
+let answers = [];
+const app = document.getElementById('app');
+
+function start(){
+  app.innerHTML = `<div class="card">
+    <div class="wand">🧚</div>
+    <h1>Какая фея скрывается внутри тебя?</h1>
+    <p class="sub">Ответь честно на 10 вопросов — и волшебство покажет, какая фея живёт в твоём сердце ✨</p>
+    <button class="btn" onclick="answers=[];show(0)">Начать ✨</button>
+  </div>`;
+}
+
+function show(i){
+  const Q = QUESTIONS[i];
+  app.innerHTML = `<div class="card">
+    <div class="prog"><i style="width:${i*10}%"></i></div>
+    <div class="qn">Вопрос ${i+1} из ${QUESTIONS.length}</div>
+    <div class="q">${Q.q}</div>
+    ${Q.a.map((t,k)=>`<button class="opt${answers[i]===LET[k]?' sel':''}" onclick="pick(${i},'${LET[k]}',this)">${LET[k]}) ${t}</button>`).join('')}
+    ${i>0?`<button class="back" onclick="show(${i-1})">← назад</button>`:''}
+  </div>`;
+}
+
+function pick(i,letter,el){
+  answers[i] = letter;
+  el.classList.add('sel');
+  const r = el.getBoundingClientRect();
+  sparkle(r.left+r.width/2, r.top+r.height/2, 8);
+  setTimeout(()=> i+1<QUESTIONS.length ? show(i+1) : result(), 350);
+}
+
+function result(){
+  // считаем, сколько раз выбрана каждая буква
+  const cnt = {A:0,B:0,C:0,D:0,E:0,F:0};
+  answers.forEach(l=>cnt[l]++);
+  const order = Object.keys(cnt).sort((a,b)=> cnt[b]-cnt[a] || lastIndex(b)-lastIndex(a));
+  const main = FAIRIES[order[0]], second = FAIRIES[order[1]];
+  const mix = cnt[order[1]]>0 && cnt[order[0]]-cnt[order[1]]<=1;
+
+  app.innerHTML = `<div class="card" style="--c:${main.color}">
+    <div class="res-emoji">${main.emoji}</div>
+    <div class="res-pre">Внутри тебя скрывается…</div>
+    <div class="res-name">${main.name}</div>
+    <div class="tags">${main.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+    <p class="res-text">${main.text}</p>
+    <div class="box"><b>✨ Твоя магия:</b> ${main.power}</div>
+    <div class="box"><b>💌 Совет феи:</b> ${main.tip}</div>
+    ${mix?`<div class="box"><b>${second.emoji} С ноткой:</b> в тебе живёт и ${second.name} — ${second.tags.join(', ')}.</div>`:''}
+    <div class="bars">${order.map(k=>`<div class="bar"><span class="n">${FAIRIES[k].emoji} ${FAIRIES[k].name.replace('Фея ','')}</span><span class="t"><i style="width:${cnt[k]*10}%;background:${FAIRIES[k].color}"></i></span><span>${cnt[k]*10}%</span></div>`).join('')}</div>
+    <button class="btn" onclick="share()">Поделиться 💫</button>
+    <button class="btn ghost" onclick="start()">Пройти ещё раз</button>
+  </div>`;
+  for(let k=0;k<4;k++) setTimeout(()=>sparkle(innerWidth/2, innerHeight/3, 18), k*300);
+}
+
+// при равенстве побеждает та фея, которую выбрали позже (ближе к концу теста)
+function lastIndex(l){ return answers.lastIndexOf(l); }
+
+function share(){
+  const t = document.querySelector('.res-name').textContent;
+  const msg = `Я — ${t}! А какая фея внутри тебя?`;
+  if(navigator.share) navigator.share({title:document.title,text:msg,url:location.href}).catch(()=>{});
+  else { navigator.clipboard && navigator.clipboard.writeText(msg+' '+location.href); alert('Ссылка скопирована ✨'); }
+}
+
+function sparkle(x,y,n){
+  const s=['✨','⭐','💫','🌸','🦋'];
+  for(let i=0;i<n;i++){
+    const e=document.createElement('div'); e.className='spark';
+    e.textContent=s[Math.random()*s.length|0];
+    e.style.left=x+'px'; e.style.top=y+'px';
+    const a=Math.random()*6.28, d=60+Math.random()*120;
+    e.style.setProperty('--x',Math.cos(a)*d+'px'); e.style.setProperty('--y',Math.sin(a)*d+'px');
+    document.body.appendChild(e); setTimeout(()=>e.remove(),1400);
+  }
+}
+
+// мерцающие звёзды на фоне
+const cv=document.getElementById('stars'), cx=cv.getContext('2d'); let st=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight;st=Array.from({length:90},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.6+.3,p:Math.random()*6}))}
+function draw(t){cx.clearRect(0,0,cv.width,cv.height);for(const s of st){cx.globalAlpha=.3+.7*Math.abs(Math.sin(t/900+s.p));cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fillStyle='#fff';cx.fill()}requestAnimationFrame(draw)}
+addEventListener('resize',rs); rs(); requestAnimationFrame(draw);
+
+start();
+</script>
+</body>
+</html>
