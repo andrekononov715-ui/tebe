@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Какая фея Винкс внутри тебя?</title>
+<title>Кто из Винкс внутри тебя?</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;color:#fff;
@@ -79,7 +79,7 @@ const FAIRIES = {
      power:'Сила технологий — видит решение там, где другие видят тупик.',
      tip:'Иногда позволяй себе действовать по велению сердца — это тоже мудро.'},
   F:{name:'Блум', title:'Фея Огня Дракона', emoji:'🔥', color:'#fb923c',
-     text:'Ты — как Блум: смелая, решительная и не боишься вызовов. Ты первым(ой) идёшь вперёд, зовёшь друзей на приключения и не сдаёшься. Для тебя лучше попробовать и ошибиться, чем жалеть, что не рискнул(а).',
+     text:'Ты — как Блум: смелая, решительная и не боишься вызовов. Ты первой идёшь вперёд, зовёшь друзей на приключения и не сдаёшься. Для тебя лучше попробовать и ошибиться, чем жалеть, что не рискнула.',
      tags:['смелость','драйв','сила духа'],
      power:'Пламя Дракона — зажигает в других отвагу и ведёт за собой.',
      tip:'Сила огня — не только в пламени, но и в тепле: береги тех, кто идёт рядом.'}
@@ -159,18 +159,64 @@ const QUESTIONS = [
     'Проиграть, не попробовав']}
 ];
 
+// Парни — Специалисты и волшебник из Винкс (по парам к феям)
+const HEROES = {
+  A:{name:'Брендон', title:'Специалист, оруженосец принца', emoji:'😎', color:'#fcd34d',
+     text:'Ты — как Брендон: обаятельный, весёлый и всегда в центре внимания. С тобой не бывает скучно, ты умеешь поднять настроение всей компании и знаешь, как произвести впечатление.',
+     tags:['обаяние','юмор','стиль'],
+     power:'Харизма — располагает к себе любого с первой минуты.',
+     tip:'Иногда давай блеснуть и другим — настоящий лидер умеет делиться светом.'},
+  B:{name:'Набу', title:'Волшебник', emoji:'🌀', color:'#5eead4',
+     text:'Ты — как Набу: спокойный, мудрый и чуткий. Ты понимаешь людей с полуслова, умеешь мирить и ценишь доверие близких больше всего на свете.',
+     tags:['чуткость','верность','мудрость'],
+     power:'Магия гармонии — гасит любые ссоры и объединяет людей.',
+     tip:'Не держи всё в себе — твои чувства тоже важны.'},
+  C:{name:'Хелия', title:'Специалист-художник', emoji:'🎨', color:'#f9a8d4',
+     text:'Ты — как Хелия: добрый, мягкий и заботливый. Ты любишь природу, защищаешь слабых и предпочитаешь решать всё миром, а не силой. Рядом с тобой людям спокойно.',
+     tags:['доброта','забота','спокойствие'],
+     power:'Сила доброты — побеждает там, где бессильно оружие.',
+     tip:'Помни: умение сказать «нет» — тоже сила.'},
+  D:{name:'Ривен', title:'Специалист-бунтарь', emoji:'🗡️', color:'#a78bfa',
+     text:'Ты — как Ривен: живёшь по своим правилам и не любишь шаблоны. У тебя свой ритм, свой стиль и свой взгляд на мир, а неожиданные идеи часто оказываются самыми крутыми.',
+     tags:['независимость','нестандартность','характер'],
+     power:'Свой путь — находит выход там, где другие идут проторённой дорогой.',
+     tip:'Иногда пускай людей ближе — за твоей бронёй много хорошего.'},
+  E:{name:'Тимми', title:'Специалист-изобретатель', emoji:'🔧', color:'#93c5fd',
+     text:'Ты — как Тимми: умный, рассудительный и находчивый. Ты сначала думаешь, потом делаешь, всё раскладываешь по полочкам и всегда находишь решение.',
+     tags:['ум','логика','надёжность'],
+     power:'Технологии и расчёт — нет задачи, которую нельзя решить.',
+     tip:'Доверяй себе смелее — твои идеи стоят того, чтобы их услышали.'},
+  F:{name:'Скай', title:'Принц Эраклиона, лидер Специалистов', emoji:'⚔️', color:'#fb923c',
+     text:'Ты — как Скай: смелый, решительный и прирождённый лидер. Ты первым идёшь вперёд, берёшь ответственность и ведёшь друзей за собой в любое приключение.',
+     tags:['смелость','лидерство','отвага'],
+     power:'Дух лидера — вдохновляет команду идти до конца.',
+     tip:'Сила — не только в мече, но и в умении слушать тех, кто рядом.'}
+};
+
 const LET = 'ABCDEF';
-let answers = [];
+let answers = [], gender = 'g';
 const app = document.getElementById('app');
+const SET = () => gender==='b' ? HEROES : FAIRIES;
+
+// счётчик прохождений (бесплатный сервис abacus)
+const CNT = 'https://abacus.jasoncameron.dev';
+const NS = 'winxquiz-tebe7';
+function counter(op,key){ return fetch(`${CNT}/${op}/${NS}/${key}`).then(r=>r.json()).then(j=>j.value||0).catch(()=>null); }
+const plural = n => (n%10===1&&n%100!==11)?'человек':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'человека':'человек';
 
 function start(){
   app.innerHTML = `<div class="card">
     <div class="wand">🧚‍♀️✨</div>
-    <h1>Какая фея Винкс скрывается внутри тебя?</h1>
-    <p class="sub">Ответь честно на 10 вопросов — и волшебство покажет, какая фея живёт в твоём сердце ✨</p>
-    <button class="btn" onclick="answers=[];show(0)">Начать ✨</button>
+    <h1>Кто из Винкс скрывается внутри тебя?</h1>
+    <p class="sub">Ответь честно на 10 вопросов — и волшебство покажет, кто живёт в твоём сердце ✨</p>
+    <button class="btn" onclick="go('g')">Я девушка 👧</button>
+    <button class="btn" style="margin-top:10px;background:linear-gradient(90deg,#93c5fd,#a5f3fc,#5eead4)" onclick="go('b')">Я парень 👦</button>
+    <p class="sub" id="total" style="margin:18px 0 0;font-size:14px"></p>
   </div>`;
+  counter('get','total').then(n=>{ const el=document.getElementById('total'); if(el && n!==null) el.textContent=`✨ Тест прошли: ${n} ${plural(n)}`; });
 }
+
+function go(g){ gender=g; answers=[]; show(0); }
 
 function show(i){
   const Q = QUESTIONS[i];
@@ -179,7 +225,7 @@ function show(i){
     <div class="qn">Вопрос ${i+1} из ${QUESTIONS.length}</div>
     <div class="q">${Q.q}</div>
     ${Q.a.map((t,k)=>`<button class="opt${answers[i]===LET[k]?' sel':''}" onclick="pick(${i},'${LET[k]}',this)">${LET[k]}) ${t}</button>`).join('')}
-    ${i>0?`<button class="back" onclick="show(${i-1})">← назад</button>`:''}
+    <button class="back" onclick="${i>0?`show(${i-1})`:'start()'}">← назад</button>
   </div>`;
 }
 
@@ -192,11 +238,12 @@ function pick(i,letter,el){
 }
 
 function result(){
+  const S = SET();
   // считаем, сколько раз выбрана каждая буква
   const cnt = {A:0,B:0,C:0,D:0,E:0,F:0};
   answers.forEach(l=>cnt[l]++);
   const order = Object.keys(cnt).sort((a,b)=> cnt[b]-cnt[a] || lastIndex(b)-lastIndex(a));
-  const main = FAIRIES[order[0]], second = FAIRIES[order[1]];
+  const main = S[order[0]], second = S[order[1]];
   const mix = cnt[order[1]]>0 && cnt[order[0]]-cnt[order[1]]<=1;
 
   app.innerHTML = `<div class="card" style="--c:${main.color}">
@@ -206,22 +253,29 @@ function result(){
     <div class="res-pre" style="margin:-10px 0 14px">${main.title}</div>
     <div class="tags">${main.tags.map(t=>`<span>${t}</span>`).join('')}</div>
     <p class="res-text">${main.text}</p>
-    <div class="box"><b>✨ Твоя магия:</b> ${main.power}</div>
-    <div class="box"><b>💌 Совет феи:</b> ${main.tip}</div>
+    <div class="box"><b>✨ Твоя сила:</b> ${main.power}</div>
+    <div class="box"><b>💌 Совет:</b> ${main.tip}</div>
     ${mix?`<div class="box"><b>${second.emoji} С ноткой:</b> в тебе есть что-то и от ${second.name} — ${second.tags.join(', ')}.</div>`:''}
-    <div class="bars">${order.map(k=>`<div class="bar"><span class="n">${FAIRIES[k].emoji} ${FAIRIES[k].name}</span><span class="t"><i style="width:${cnt[k]*10}%;background:${FAIRIES[k].color}"></i></span><span>${cnt[k]*10}%</span></div>`).join('')}</div>
+    <div class="bars">${order.map(k=>`<div class="bar"><span class="n">${S[k].emoji} ${S[k].name}</span><span class="t"><i style="width:${cnt[k]*10}%;background:${S[k].color}"></i></span><span>${cnt[k]*10}%</span></div>`).join('')}</div>
+    <p class="sub" id="stat" style="font-size:14px;margin-bottom:14px"></p>
     <button class="btn" onclick="share()">Поделиться 💫</button>
     <button class="btn ghost" onclick="start()">Пройти ещё раз</button>
   </div>`;
   for(let k=0;k<4;k++) setTimeout(()=>sparkle(innerWidth/2, innerHeight/3, 18), k*300);
+
+  // +1 к общему счёту и к счёту этого героя
+  Promise.all([counter('hit','total'), counter('hit',gender+'_'+order[0])]).then(([t,m])=>{
+    const el=document.getElementById('stat'); if(!el || t===null) return;
+    el.textContent = `✨ Ты ${t}-й, кто прошёл тест` + (m!==null?` · ${main.name} выпал(а) уже ${m} ${plural(m)}`:'');
+  });
 }
 
-// при равенстве побеждает та фея, которую выбрали позже (ближе к концу теста)
+// при равенстве побеждает тот, кого выбрали позже (ближе к концу теста)
 function lastIndex(l){ return answers.lastIndexOf(l); }
 
 function share(){
   const t = document.querySelector('.res-name').textContent;
-  const msg = `Я — ${t} из Винкс! А какая фея внутри тебя?`;
+  const msg = `Я — ${t} из Винкс! А кто внутри тебя?`;
   if(navigator.share) navigator.share({title:document.title,text:msg,url:location.href}).catch(()=>{});
   else { navigator.clipboard && navigator.clipboard.writeText(msg+' '+location.href); alert('Ссылка скопирована ✨'); }
 }
