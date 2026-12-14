@@ -54,6 +54,12 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:36px 0 12px}
 .ideas h3{margin:0;font-size:18px}
 .quiz{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .quiz input{font:inherit;font-size:16px;width:110px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:16px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:14px}th.s{color:var(--sin)}th.c{color:var(--cos)}th.t{color:var(--tg)}th.k{color:var(--ctg)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
+tbody tr.on{background:var(--ink);color:var(--bg)}
+tbody tr.q1 td:first-child{font-weight:800}
 #qz{font-size:30px;font-weight:800}
 #qmsg{min-height:1.6em;font-weight:600}
 .small{font-size:14px;color:var(--mute)}
@@ -95,6 +101,10 @@ h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:36px 0 12px}
 </div>
 </div>
 </div>
+
+<h2>Таблица значений</h2>
+<p class="small" style="margin-top:-4px">Нажми на строку — точка встанет на этот угол. Учить наизусть нужно только первую четверть (0°–90°): остальное получается из неё, меняется только знак по четверти.</p>
+<div class="card scroll" style="padding:0"><table id="tbl"><thead><tr><th>Угол</th><th>Радианы</th><th class="s">sin</th><th class="c">cos</th><th class="t">tg</th><th class="k">ctg</th></tr></thead><tbody></tbody></table></div>
 
 <h2>Что надо понять</h2>
 <div class="ideas">
@@ -139,7 +149,7 @@ function exact(fn,d){
   let a=d%180===0?0:(d%90===0?90:refA(d));
   const v=EX[fn][a];if(v===null)return 'не существует';
   const s=fn==='sin'?Math.sin(d*Math.PI/180):fn==='cos'?Math.cos(d*Math.PI/180):fn==='tg'?Math.tan(d*Math.PI/180):1/Math.tan(d*Math.PI/180);
-  return 'точно: '+(v!=='0'&&s<0?'−':'')+v;
+  return (v!=='0'&&s<0?'−':'')+v;
 }
 
 const NS='http://www.w3.org/2000/svg';
@@ -203,10 +213,12 @@ function update(){
   $('angT').textContent=`${deg}° = ${PRE.includes(deg)||deg%15===0?rad(deg):(deg*Math.PI/180).toFixed(2).replace('.',',')+' рад'}`;
   $('lenT').textContent=fx(r);
   const t=deg*Math.PI/180,co=Math.cos(t),si=Math.sin(t),a=r*co,b=r*si;
-  $('vc').textContent=fx(co);$('vs').textContent=fx(si);
-  $('vt').textContent=Math.abs(co)<1e-3?'нет':fx(si/co);
-  $('vk').textContent=Math.abs(si)<1e-3?'нет':fx(co/si);
-  $('ec').textContent=exact('cos',deg);$('es').textContent=exact('sin',deg);$('et').textContent=exact('tg',deg);$('ek').textContent=exact('ctg',deg);
+  const num={cos:fx(co),sin:fx(si),tg:Math.abs(co)<1e-3?'нет':fx(si/co),ctg:Math.abs(si)<1e-3?'нет':fx(co/si)};
+  [['cos','vc','ec'],['sin','vs','es'],['tg','vt','et'],['ctg','vk','ek']].forEach(([f,a1,a2])=>{
+    const e=exact(f,deg);
+    if(e){$(a1).textContent=e==='не существует'?'нет':e;$(a2).textContent=e==='не существует'?'не существует (деление на 0)':(e===num[f]?'табличное значение':'≈ '+num[f]+' · табличное значение')}
+    else{$(a1).textContent=num[f];$(a2).textContent='приблизительно, угол не табличный'}});
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>tr.classList.toggle('on',+tr.dataset.d===deg));
   $('frm').innerHTML=`Точка P: <span class="c">a = ${fx(a)}</span> (вбок), <span class="s">b = ${fx(b)}</span> (вверх).<br>`+
     (Math.abs(a)<1e-3?`<span class="t">tg = b / a = ${fx(b)} / 0</span> — на ноль делить нельзя, tg нет.`:
     `<span class="t">tg = b / a = ${fx(b)} / ${fx(a)} = ${fx(b/a)}</span>`);
@@ -225,6 +237,9 @@ function update(){
   draw();
 }
 
+$('tbl').querySelector('tbody').innerHTML=PRE.concat(360).map(d=>{const dd=d%360;const z=f=>{const e=exact(f,dd);return e==='не существует'?'—':e};
+  return `<tr data-d="${dd}" class="${d<=90?'q1':''}"><td>${d}°</td><td>${rad(d)}</td><td>${z('sin')}</td><td>${z('cos')}</td><td>${z('tg')}</td><td>${z('ctg')}</td></tr>`}).join('');
+$('tbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-d]');if(tr){deg=+tr.dataset.d;update();$('pic').scrollIntoView({behavior:'smooth',block:'center'})}});
 $('pre').innerHTML=PRE.map(d=>`<button data-d="${d}">${d}°</button>`).join('');
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){deg=+b.dataset.d;update()}});
 ang.addEventListener('input',()=>{deg=+ang.value;update()});
