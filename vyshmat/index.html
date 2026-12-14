@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Матпрактика · Высшая математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f5;--paper:#fff;--ink:#172e32;--muted:#586d70;--light:#eff3f2;--edge:#dce4e1;--green:#006f61;--teal:#008676;--mint:#e0f5ee;--plot:#f6fbfa;--grid:#dceae8;--axis:#819b9c;--orange:#c55a22;--warn:#fff2e4;--red:#af373b;--shadow:0 3px 6px #14372904;--blue:#466cba}
+@media(prefers-color-scheme:dark){:root{--bg:#111a1d;--paper:#192629;--ink:#ecf4f3;--muted:#afc2c2;--light:#263639;--edge:#33494b;--green:#77e1c6;--teal:#43c9b0;--mint:#19453e;--plot:#142326;--grid:#263b3e;--axis:#789699;--orange:#ffab69;--warn:#422f22;--red:#ff9395;--blue:#97b7ff;--shadow:none}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select,summary,a,input[type=range]{cursor:pointer}
+a{color:inherit;text-decoration:none}
+button,select,.link{min-height:44px;border:1px solid var(--edge);background:var(--paper);border-radius:11px;padding:9px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.28}
+button:hover,a:hover,summary:hover{color:var(--green)}
+button:hover{border-color:var(--teal)}
+button:disabled{opacity:.5;cursor:default}
+.primary,.primary:hover{color:white;background:#007666;border-color:#007666}
+.primary:hover{background:#005e53}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+svg{display:block}
+.icon{width:19px;height:19px;flex-shrink:0;vertical-align:middle}
+.wrap{width:min(1160px,93%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--edge)}
+.top,.brand,.links,nav,.line,.tabs,.actions,.between,.sectionTitle{display:flex;align-items:center;gap:12px}
+.top,.between{justify-content:space-between}
+.top{min-height:76px}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:750;gap:10px}
+.logo{background:#007666;border-radius:12px;width:39px;height:39px;display:grid;place-items:center;color:#fff;font:italic 600 30px Georgia,serif}
+.course{font-size:14px;font-weight:500;letter-spacing:0;border-left:1px solid var(--edge);padding-left:17px;margin-left:7px;color:var(--muted)}
+.links{gap:20px;font-size:15px}
+.links a{display:flex;align-items:center;gap:6px;font-weight:600}
+#progress{background:var(--mint);color:var(--green);border:0;min-height:38px;border-radius:22px;padding:8px 14px}
+nav{border-top:1px solid var(--edge);justify-content:space-between;gap:5px;padding:0;overflow:auto;scrollbar-width:thin}
+nav button{background:none;white-space:nowrap;position:relative;color:var(--muted);padding:16px 10px;min-height:58px;font-size:15px;border:0;border-radius:0}
+nav button[aria-current]{color:var(--green)}
+nav button[aria-current]:after{content:"";position:absolute;inset:auto 3px 0;height:3px;background:var(--teal);border-radius:4px 4px 0 0}
+nav button:last-child{color:var(--ink);gap:7px}
+nav button:last-child:before{content:"";width:1px;height:21px;background:var(--edge);margin-right:12px}
+main{padding:33px 0 60px}
+.lead{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 23px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.2vw,44px);line-height:1.13;letter-spacing:-1.55px;font-weight:730}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.65px}
+h3{font-size:18px;line-height:1.4;letter-spacing:-.2px}
+.tabs{background:var(--light);border:1px solid var(--edge);border-radius:13px;padding:4px;gap:0;flex-shrink:0}
+.tabs button{background:transparent;color:var(--muted);border:1px solid transparent;min-height:39px;padding:8px 15px;font-size:15px;border-radius:9px}
+.tabs [aria-pressed=true]{background:var(--paper);color:var(--green);box-shadow:0 2px 4px #112c2710;border-color:var(--edge)}
+.card{background:var(--paper);border:1px solid var(--edge);border-radius:21px;box-shadow:var(--shadow);overflow:hidden}
+.lab{display:grid;grid-template-columns:40% 60%}
+.controls{padding:clamp(22px,2.4vw,36px);display:flex;flex-direction:column;gap:18px;justify-content:center}
+.controls>p,.muted,.note,small,.explain{color:var(--muted)}
+.controls>p{margin-top:-9px;line-height:1.46}
+.board{position:relative;background:var(--plot);border-left:1px solid var(--edge);display:flex;align-items:center;justify-content:center;min-height:395px;overflow:hidden}
+#plot{width:100%;height:auto;max-height:520px;display:block;font:15px "Segoe UI",Arial,sans-serif;color:var(--ink);user-select:none;touch-action:pan-y}
+#plot.drag{cursor:crosshair;touch-action:none}
+#plot text{fill:currentColor}
+#plot .small{fill:var(--muted);font-size:13px}
+#plot .mathLabel{font:italic 21px Georgia,serif}
+#plot .bold{font-weight:650;font-size:17px}
+#plot .green{fill:var(--green)}
+#plot .orange{fill:var(--orange)}
+#reset{position:absolute;right:15px;top:15px;padding:9px;min-height:40px;border-radius:11px;box-shadow:var(--shadow)}
+#plotNote{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--paper);border:1px solid var(--edge);padding:6px 12px;border-radius:18px;color:var(--muted);font-size:13px;pointer-events:none;display:flex;align-items:center;gap:6px}
+#plotNote:empty{display:none}
+#plotNote svg{width:16px;height:16px}
+.ranges{display:grid;gap:14px}
+.ranges.multi{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+.range{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px;font-size:15px;font-weight:500}
+.range output{font-variant-numeric:tabular-nums;min-width:45px;padding:3px 9px;border-radius:7px;background:var(--light);text-align:center;font-weight:650;color:var(--green)}
+input[type=range]{grid-column:1/-1;appearance:none;width:100%;margin:0;background:transparent;height:22px;accent-color:var(--teal)}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,var(--teal) var(--pct),var(--edge) var(--pct))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:var(--teal);margin-top:-6.5px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--teal)}
+input[type=range]::-moz-range-track{height:5px;background:var(--edge)}
+input[type=range]::-moz-range-progress{height:5px;background:var(--teal)}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.value{background:var(--mint);color:var(--green);border-radius:13px;padding:12px 15px}
+.value:nth-child(2){background:var(--warn);color:var(--orange)}
+.value small{display:block;font-size:14px;color:inherit;font-weight:550}
+.value b{font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.35;overflow-wrap:anywhere}
+.readout{display:grid;gap:13px}
+.explain{font-size:15px;line-height:1.45}
+.below{display:grid;grid-template-columns:1.13fr 1fr;gap:22px;margin-top:22px;align-items:start}
+.pad{padding:clamp(21px,2.15vw,32px)}
+.sectionTitle{margin-bottom:19px;gap:10px}
+.badge{width:34px;height:34px;background:var(--mint);color:var(--green);border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.example .badge{color:var(--orange);background:var(--warn)}
+details+details{border-top:1px solid var(--edge)}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650;list-style:none;padding:15px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font:22px Arial;color:var(--green)}
+details[open] summary:after{content:"−"}
+details:first-of-type summary{padding-top:2px}
+details .copy{margin:-4px 0 18px;line-height:1.65;color:var(--muted)}
+.copy p+p,.step p+p{margin-top:9px}
+.formula{display:block;background:var(--light);color:var(--ink);padding:13px 15px;border-radius:12px;margin:12px 0 6px;max-width:100%;overflow-x:auto;white-space:nowrap;font-size:17px}
+.tex{font-family:Georgia,serif;overflow-wrap:anywhere}
+.katex{font-size:1.09em}
+.example .between{align-items:flex-start}
+.counter{font-size:14px;color:var(--muted);white-space:nowrap;padding-top:6px}
+.step{margin-top:16px;border-left:3px solid var(--teal);padding-left:15px;overflow-wrap:anywhere}
+.step strong{display:block;color:var(--green);margin-bottom:4px}
+.actions{flex-wrap:wrap;margin-top:20px;gap:9px}
+.actions button{font-size:15px}
+.practice,.examIntro{max-width:840px;margin:0 auto}
+.practice .between,.examIntro .between{flex-wrap:wrap}
+select{max-width:100%;font-size:15px}
+.question{font-size:18px;margin:21px 0 14px;overflow-wrap:anywhere}
+.answers{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}
+.answers label{display:grid;gap:5px;flex:1 1 115px;max-width:220px;color:var(--muted);font-size:14px}
+.answers input{min-width:0;width:100%;min-height:47px;border:1px solid var(--axis);border-radius:10px;padding:9px 12px;background:var(--paper);color:var(--ink);font-size:18px}
+.note,small{font-size:14px}
+.message:not(:empty),.hint,.solution{border-radius:12px;margin-top:15px;padding:15px;background:var(--light)}
+.good{color:var(--green)}.bad{color:var(--red)}
+.hint{background:var(--warn)}.solution{line-height:1.65}
+.cheats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cheats .card,.below>*{min-width:0}
+.cheats .formula{margin-bottom:0}
+.examList{display:grid;gap:15px;max-width:890px;margin:auto}
+.timerBar{position:sticky;top:6px;background:var(--paper);border:1px solid var(--edge);border-radius:15px;z-index:5;padding:12px 18px;box-shadow:0 3px 18px #0001;flex-wrap:wrap}
+.clock{font-weight:700;font-size:24px;font-variant-numeric:tabular-nums}
+.examList .question{margin-top:10px}
+.examIntro p{margin:13px 0}
+.examIntro li{margin:5px 0}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:20px;width:min(460px,94%);padding:24px}
+dialog::backdrop{background:#0b22275e}
+.scoreLine{padding:11px 0;border-bottom:1px solid var(--edge)}
+.scoreLine b{color:var(--green)}
+dialog h2{margin-bottom:10px}
+.tip{font-size:14px;color:var(--muted);margin-top:14px}
+@media(max-width:980px){
+nav button{padding-inline:7px;font-size:14px}nav button:last-child:before{display:none}
+.lead{align-items:flex-start;flex-wrap:wrap}
+.lab{grid-template-columns:42% 58%}.controls{gap:14px;padding:22px}
+.below{gap:14px}.board{min-height:340px}
+}
+@media(max-width:760px){
+.wrap{width:92%}.course{display:none}.brand{font-size:20px;gap:7px}.logo{height:33px;width:33px;font-size:25px;border-radius:9px}
+.top{min-height:62px}.links{gap:11px;font-size:14px}#progress{padding:7px 10px;gap:5px;min-height:39px}
+nav{margin:0 -4.35%;padding:0 4.35%;gap:12px}nav button{padding:12px 3px;min-height:48px}
+main{padding:23px 0 42px}.lead{gap:16px;margin-bottom:16px}h1{font-size:32px}
+.lab,.below,.cheats{grid-template-columns:minmax(0,1fr)}.board{grid-row:1;border:0;border-bottom:1px solid var(--edge);min-height:0}
+.controls{gap:13px;padding:19px}.controls h2{font-size:21px}.controls>p{margin-top:-6px;font-size:15px}
+#plot{max-height:440px}#plotNote{display:none}#reset{right:7px;top:7px;min-height:36px;padding:7px}
+.below{margin-top:16px}.tabs{width:100%}.tabs button{flex:1;padding:8px 5px;font-size:14px;white-space:nowrap;min-height:42px}
+.card{border-radius:16px}.pad{padding:19px}.value{padding:10px 12px}.value b{font-size:21px}
+.links .long{display:none}.timerBar{padding:10px}.timerBar button{font-size:14px;padding:8px}.clock{font-size:22px}
+}
+@media(max-width:400px){.brand{font-size:18px}.links{gap:8px;font-size:13px}.links a .icon{display:none}.actions button{padding:10px 12px}.tabs button{font-size:13px}h1{font-size:29px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#compact{display:none}
+@media(max-width:900px){
+#menu{display:none}
+#compact{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--edge)}
+#compact select{flex:1;min-width:0;color:var(--green);padding:8px;background:var(--light);border-color:transparent;font-size:15px}
+#compact button{font-size:14px;padding:8px 10px}
+#compact button[aria-current]{background:var(--mint);color:var(--green)}
+}
+@media(max-width:480px){
+#plot .small{font-size:15px}
+#plot .bold{font-size:18px}
+#plot .percent{font-size:12px}
+#plot .axisTick{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top">
+<div class="brand"><span class="logo">Σ</span>Матпрактика<span class="course">1 курс · ИВТ</span></div>
+<div class="links"><button id="progress" aria-label="Прогресс по темам"></button><a href="tangens.html">Тангенс <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+</div>
+<nav id="menu" aria-label="Разделы"></nav><div id="compact"></div></div></header>
+<main class="wrap" id="app"></main>
+<dialog id="dialog"></dialog>
+<noscript>Включите JavaScript в браузере, чтобы запустить тренажёр.</noscript>
+<script>
+'use strict';
+
+
+const topics=['Комплексные числа','Матрицы','СЛАУ','Векторы и прямая','Функции','Комбинаторика и вероятность','Дискретные случайные величины'];
+const short=['Комплексные числа','Матрицы','СЛАУ','Векторы','Функции','Вероятность','ДСВ','Пробник'];
+// В каждой записи идут смысл и формула. Та же формула попадает в шпаргалку.
+const lessons=[
+[
+['Что такое мнимая единица','У обычного числа квадрат не бывает отрицательным. Чтобы уравнение x² = −1 тоже имело решение, ввели число i. Число a + bi хранит две координаты. По горизонтали откладываем a, по вертикали — b. Например, у 3 − 2i вторая координата равна −2.','i^2=-1,\\qquad z=a+bi,\\quad \\operatorname{Re}z=a,\\ \\operatorname{Im}z=b'],
+['Сложение и умножение','При сложении объединяй отдельно числа с i и без i. При умножении раскрой скобки и замени i² на −1. Так, (1 + i)(2 + i) = 2 + 3i − 1 = 1 + 3i.','(a+bi)+(c+di)=(a+c)+(b+d)i|(a+bi)(c+di)=(ac-bd)+(ad+bc)i'],
+['Степени i','Умножение на i поворачивает точку на четверть оборота против часовой стрелки. Через четыре поворота всё повторяется. Раздели показатель на 4 и возьми остаток. Например, 23 = 4 · 5 + 3, поэтому i²³ = −i.','i^0=1,\\ i^1=i,\\ i^2=-1,\\ i^3=-i,\\ i^4=1'],
+['Сопряжённое и модуль','Сопряжение отражает точку относительно горизонтальной оси. Модуль — расстояние от нуля до точки, которое находится по теореме Пифагора. При умножении на сопряжённое мнимая часть исчезает.','\\bar z=a-bi,\\quad \\lvert z\\rvert=\\sqrt{a^2+b^2},\\quad z\\bar z=\\lvert z\\rvert^2'],
+['Как делить','Умножь верх и низ дроби на сопряжённое к знаменателю. Внизу останется сумма квадратов. Делить можно, если c и d не равны нулю одновременно.','\\dfrac{a+bi}{c+di}=\\dfrac{ac+bd}{c^2+d^2}+\\dfrac{bc-ad}{c^2+d^2}i'],
+['Тригонометрическая форма и четверти','Вместо двух координат можно задать длину r и направление φ. Меряем угол от правой полуоси против часовой стрелки. Вне осей найди острый опорный угол α. По знакам (a, b) выбери четверть. На осях углы равны 0°, 90°, 180° или 270°. У нуля направления нет. Полному обороту соответствуют 360° или 2π радиан.','z=r(\\cos\\varphi+i\\sin\\varphi),\\quad r=\\lvert z\\rvert |\\alpha=\\arctan\\left\\lvert \\dfrac ba\\right\\rvert |\\mathrm{I}\\ (+,+):\\alpha,\\quad\\mathrm{II}\\ (-,+):180^\\circ-\\alpha|\\mathrm{III}\\ (-,-):180^\\circ+\\alpha,\\quad\\mathrm{IV}\\ (+,-):360^\\circ-\\alpha']
+],
+[
+['Что хранит матрица','Матрица — таблица. Первый индекс элемента задаёт строку, второй — столбец. Складывать можно таблицы одной формы, попарно по клеткам. Умножая на число, умножай каждую клетку.','(A+B)_{ij}=a_{ij}+b_{ij},\\qquad (kA)_{ij}=k a_{ij}'],
+['Строка умножается на столбец','Чтобы найти клетку (i, j) произведения, возьми строку i слева и столбец j справа. Перемножь числа по парам и сложи результаты. Число столбцов A должно совпадать с числом строк B. Например, строка (2, 3) и столбец (4, 1) дают 2 · 4 + 3 · 1 = 11. Порядок матриц важен.','(AB)_{ij}=\\sum_{k=1}^n a_{ik}b_{kj},\\quad (m\\times n)(n\\times s)\\to m\\times s'],
+['Определитель 2×2 и площадь','Столбцы показывают, куда попали два единичных вектора. Они натягивают параллелограмм. Его площадь равна модулю определителя. Отрицательный знак говорит, что ориентация перевернулась. При нуле квадрат сплющится в отрезок или точку.','A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix},\\quad \\det A=ad-bc,\\quad S=\\lvert\\det A\\rvert'],
+['Определитель 3×3 по Саррюсу','Припиши справа копии первых двух столбцов. Сложи произведения трёх диагоналей, идущих вправо вниз. Вычти три произведения по диагоналям вправо вверх. Это правило треугольников работает только для размера 3×3.','A=\\begin{pmatrix}a&b&c\\\\d&e&f\\\\g&h&i\\end{pmatrix}|\\det A=aei+bfg+cdh-ceg-bdi-afh'],
+['Обратная матрица 2×2','Обратная матрица отменяет действие исходной. Если определитель отличен от нуля, поменяй местами элементы главной диагонали, у двух остальных смени знак и раздели на определитель. Проверка — умножение даёт единичную матрицу E.','A^{-1}=\\dfrac1{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix},\\quad AA^{-1}=E'],
+['Обратная матрица 3×3','Сначала проверь, что определитель отличен от нуля. Для каждой клетки вычеркни её строку и столбец. Определитель оставшейся таблицы 2×2 — минор. Расставь знаки шахматно, начиная с плюса в левом верхнем углу. Получится матрица дополнений C. Поменяй строки и столбцы местами и раздели всё на определитель.','C_{ij}=(-1)^{i+j}M_{ij},\\quad A^{-1}=\\dfrac{C^{\\mathsf T}}{\\det A}|\\begin{pmatrix}+&-&+\\\\-&+&-\\\\+&-&+\\end{pmatrix}']
+],
+[
+['Что значит решить систему','Найди числа, которые делают верными сразу все равенства. Для двух неизвестных каждое линейное уравнение с ненулевой парой коэффициентов задаёт прямую. Пересечение даёт одно решение, разные параллельные прямые — ни одного, совпадающие — бесконечно много.','\\begin{cases} ax+by=e\\\\ cx+dy=f\\end{cases}'],
+['Метод Крамера','Для квадратной системы вычисли определитель коэффициентов Δ. Если он ненулевой, замени столбец нужной неизвестной правыми частями. Новый определитель раздели на исходный. Для трёх неизвестных так же замени третий столбец, чтобы найти z. При Δ = 0 исследуй систему методом Гаусса.','\\Delta=ad-bc,\\quad \\Delta_x=ed-bf,\\quad \\Delta_y=af-ec|x=\\dfrac{\\Delta_x}{\\Delta},\\qquad y=\\dfrac{\\Delta_y}{\\Delta}'],
+['Метод Гаусса','Запиши коэффициенты и правые части в одну таблицу. Выбери ненулевой ведущий элемент, при необходимости переставь строки. Прибавляй к нижним строкам кратные верхней, чтобы убрать первую неизвестную. Повтори для следующих столбцов. Из последней строки найди неизвестную и подставляй вверх. Строка 0 = 5 означает противоречие. При отсутствии противоречий свободные неизвестные дают бесконечно много решений.','R_j\\gets R_j-\\dfrac{a_{ji}}{a_{ii}}R_i\\quad(a_{ii}\\ne0)'],
+['Проверка подстановкой','Подставь найденные числа именно в исходные уравнения. Посчитай каждую левую часть и сравни с правой. Если хотя бы одна пара не совпадает, ответ не подходит.','ax_0+by_0=e,\\qquad cx_0+dy_0=f']
+],
+[
+['Координаты и длина','Вектор показывает сдвиг. Чтобы добраться из A в B, вычти из координат конца координаты начала. Длина — гипотенуза треугольника, катеты которого равны модулям сдвигов.','\\overrightarrow{AB}=(x_B-x_A,\\ y_B-y_A)| \\lVert\\vec u\\rVert=\\sqrt{u_x^2+u_y^2}'],
+['Скалярное произведение и угол','Перемножь соответствующие координаты и сложи. У двух ненулевых векторов положительный результат означает острый угол или 0°, отрицательный — тупой или 180°, а ноль — прямой. Для угла раздели результат на произведение длин и возьми арккосинус.','\\vec u\\cdot\\vec v=u_xv_x+u_yv_y|\\cos\\theta=\\dfrac{\\vec u\\cdot\\vec v}{\\Vert u\\Vert\\,\\Vert v\\Vert},\\quad 0\\le\\theta\\le\\pi'],
+['Прямая через две точки','У всех отрезков на одной невертикальной прямой одинаково отношение подъёма к сдвигу вправо. Это наклон k. Если x одинаковы, прямая вертикальна и k не определён. Точки должны быть различны.','k=\\dfrac{y_B-y_A}{x_B-x_A},\\quad y-y_A=k(x-x_A)|(y-y_A)(x_B-x_A)=(x-x_A)(y_B-y_A)'],
+['Перпендикулярность','Если оба направления ненулевые и их скалярное произведение равно нулю, они взаимно перпендикулярны. Для прямых с конечными наклонами можно перемножить наклоны. Горизонтальная и вертикальная прямые тоже перпендикулярны.','\\vec u\\perp\\vec v\\ \\Longleftrightarrow\\ \\vec u\\cdot\\vec v=0,\\qquad k_1k_2=-1']
+],
+[
+['Область определения','Это все x, при которых выражение имеет смысл. Знаменатель не может равняться нулю, под обычным квадратным корнем нужно неотрицательное число, внутри логарифма — строго положительное. Применяй все ограничения одновременно.','\\dfrac1u:\\ u\\ne0,\\quad\\sqrt u:\\ u\\ge0,\\quad\\ln u:\\ u>0'],
+['Производная и таблица','Производная — скорость изменения функции в точке. На рисунке это наклон касательной. Для степени спусти показатель вперёд и уменьши его на единицу. Формулы действуют там, где функции дифференцируемы. Углы в тригонометрии выражены в радианах.',"C'=0,\\quad (x^n)'=nx^{n-1},\\quad(\\sqrt x)'=\\dfrac1{2\\sqrt x}|(e^x)'=e^x,\\quad (a^x)'=a^x\\ln a,\\quad (\\ln x)'=\\dfrac1x|(\\sin x)'=\\cos x,\\quad (\\cos x)'=-\\sin x,\\quad(\\tan x)'=\\dfrac1{\\cos^2x}"],
+['Сумма, произведение, частное','Сумму дифференцируй по частям. В произведении по очереди бери производную каждого множителя, второй сохраняй. Для дроби вычти второе произведение из первого и раздели на квадрат знаменателя.',"(u+v)'=u'+v',\\quad (cu)'=cu'|(uv)'=u'v+uv',\\qquad \\left(\\dfrac uv\\right)'=\\dfrac{u'v-uv'}{v^2}"],
+['Сложная функция','Если одна функция спрятана внутри другой, сначала возьми производную внешней, оставив начинку. Затем умножь на производную начинки. Например, при (3x + 1)² множитель 3 приходит изнутри.',"(f(g(x)))'=f'(g(x))g'(x)|((3x+1)^2)'=6(3x+1)"],
+['Неопределённый интеграл','Нужно найти такую функцию F, производная которой равна f. Константа при дифференцировании пропадает, поэтому к ответу прибавляют произвольное C. Проверь результат производной.',"\\int f(x)\\,dx=F(x)+C,\\quad F'=f|\\int x^n\\,dx=\\dfrac{x^{n+1}}{n+1}+C\\quad(n\\ne-1)|\\int\\dfrac{dx}{x}=\\ln\\lvert x\\rvert+C,\\quad\\int e^x dx=e^x+C|\\int\\cos x\\,dx=\\sin x+C,\\quad \\int\\sin x\\,dx=-\\cos x+C"],
+['Определённый интеграл и площадь','Суммируя тонкие вертикальные полоски, получаем площадь со знаком. По формуле Ньютона–Лейбница для непрерывной функции достаточно подставить границы в первообразную и вычесть. Ниже оси x вклад отрицательный. Для геометрической площади на отрезке от a до b разбей его по нулям функции и сложи модули интегралов.','\\int_a^b f(x)\\,dx=F(b)-F(a),\\quad S=\\int_a^b \\lvert f(x)\\rvert\\,dx\\quad (a\\le b)']
+],
+[
+['Как выбрать формулу','Представь n разных карточек, каждую берём максимум один раз. Перестановка — выстроить все в ряд. Размещение — выбрать k и назначить места. Сочетание — выбрать k без мест. Например, капитан и заместитель — размещение, два участника команды — сочетание.','0!=1,\\quad n!=1\\cdot2\\cdots n,\\quad P_n=n!|A_n^k=\\dfrac{n!}{(n-k)!},\\quad C_n^k=\\dfrac{n!}{k!(n-k)!}'],
+['Классическая вероятность','Если все исходы равновозможны, посчитай подходящие и раздели на общее количество. На обычном кубике чисел больше четырёх два, поэтому шанс равен 2/6 = 1/3.','P(A)=\\dfrac{m}{n},\\quad P(\\bar A)=1-P(A)'],
+['События «или» и «и»','Для «хотя бы одно» складывай вероятности и вычитай общее пересечение, которое посчитали дважды. У несовместных событий оно нулевое. Для «оба» умножай шанс первого на шанс второго при условии первого. Для независимых событий первый исход не меняет второй шанс.','P(A\\cup B)=P(A)+P(B)-P(A\\cap B)|P(A\\cap B)=P(A)P(B\\mid A)\\quad(P(A)>0)|P(A\\cap B)=P(A)P(B)\\quad\\text{при независимости}'],
+['Формула Бернулли','Пусть испытания независимы и каждый раз шанс успеха одинаков. Чтобы получить ровно k успехов за n попыток, выбери их места. Для одного порядка перемножь шансы всех успехов и неудач, затем умножь на число порядков.','P(X=k)=C_n^k p^k(1-p)^{n-k},\\quad k=0,\\ldots,n']
+],
+[
+['Закон распределения','Дискретная случайная величина принимает отдельные числовые значения. Напротив каждого исхода запиши его вероятность. Все доли вместе должны составлять единицу. Например, число орлов при двух бросках честной монеты принимает 0, 1 и 2 с вероятностями 1/4, 1/2 и 1/4.','p_i=P(X=x_i),\\quad p_i\\ge0,\\quad \\sum_i p_i=1'],
+['Математическое ожидание','Это среднее значение при очень большом числе повторений. Умножь каждое значение на то, как часто оно встречается, и сложи. Получившийся центр тяжести может лежать между возможными исходами.','M(X)=\\sum_i x_ip_i'],
+['Дисперсия','Дисперсия измеряет разброс. Отклонения от среднего возводят в квадрат, чтобы плюсы и минусы не погасили друг друга. Для вычислений часто проще из среднего квадратов вычесть квадрат среднего.','D(X)=\\sum_i(x_i-M(X))^2p_i|D(X)=M(X^2)-[M(X)]^2,\\quad M(X^2)=\\sum_i x_i^2p_i'],
+['Стандартное отклонение','Квадратный корень из дисперсии возвращает исходные единицы. Если X измеряется в баллах, стандартное отклонение тоже измеряется в баллах. Если выпадает только одно значение, разброс равен нулю.','\\sigma=\\sqrt{D(X)}']
+]];
+const examples=[
+['Запиши z = −3 + 3i в тригонометрической форме.',
+['Найдём длину','Координаты равны −3 и 3. По Пифагору r = √(9 + 9) = 3√2.'],
+['Выберем четверть','Точка слева и сверху. Это II четверть. Катеты равны, значит опорный угол 45°.'],
+['Отсчитаем угол от правой полуоси','φ = 180° − 45° = 135° = 3π/4.'],
+['Соберём ответ','z = 3√2 · (cos 135° + i sin 135°). Косинус отрицателен, синус положителен — знаки совпадают.']],
+['Найди обратную матрицу для A с рядами (1, 2, 0), (0, 1, 1), (1, 0, 1).',
+['Проверим определитель','По Саррюсу идём вниз и получаем 1 + 2 + 0. Вверх все произведения нулевые. Итого 3, значит обратная существует.'],
+['Вычислим дополнения','Для C₁₂ убираем первую строку и второй столбец. Минор равен 0 · 1 − 1 · 1 = −1. Знак клетки отрицательный, значит C₁₂ = 1. Так получаем строки C: (1, 1, −1), (−2, 1, 2), (2, −1, 1).'],
+['Транспонируем и делим','Столбцы C превращаются в строки. Ответ — строки (1, −2, 2), (1, 1, −1), (−1, 2, 1), каждую делим на 3.'],
+['Проверим','Первая строка A на столбцы ответа даёт (3, 0, 0) / 3. Аналогично вторая даёт (0, 1, 0), третья — (0, 0, 1). Получили E.']],
+['Реши систему 2x + y = 7 и x − y = 2.',
+['Уберём y по Гауссу','Сложим строки. Противоположные слагаемые y и −y исчезнут. Остаётся 3x = 9, откуда x = 3.'],
+['Вернёмся во вторую строку','3 − y = 2, откуда y = 1.'],
+['Сравним с Крамером','Δ = 2 · (−1) − 1 · 1 = −3. Меняем столбцы по очереди. Δₓ = −7 − 2 = −9, Δᵧ = 4 − 7 = −3. Делим на Δ и получаем 3 и 1.'],
+['Проверим подстановкой','2 · 3 + 1 = 7 и 3 − 1 = 2. Оба равенства верны.']],
+['Проведи прямую через A(1, 2) и B(5, 5). Найди длину AB.',
+['Вычтем координаты','Из конца вычитаем начало. Получаем AB = (5 − 1, 5 − 2) = (4, 3).'],
+['Найдём длину','√(4² + 3²) = √25 = 5.'],
+['Посчитаем наклон','На четыре шага вправо приходится три вверх. Значит k = 3/4.'],
+['Подставим точку A','y − 2 = 3/4 · (x − 1). После раскрытия скобок y = 3x/4 + 5/4. При x = 5 получаем y = 5.']],
+['Найди площадь между графиком f(x) = x − 1 и осью x на [0, 3].',
+['Найдём смену знака','При x = 1 график пересекает ось. Слева он ниже оси, справа выше.'],
+['Восстановим первообразную','F(x) = x²/2 − x. Проверяем производной и получаем x − 1.'],
+['Подставим границы','На [0, 1] интеграл равен F(1) − F(0) = −1/2. На [1, 3] получаем F(3) − F(1) = 3/2 + 1/2 = 2.'],
+['Сложим площади','Берём модули. S = 1/2 + 2 = 5/2. Интеграл на всём отрезке равен 3/2.']],
+['Шанс попадания 0,6. Какова вероятность ровно двух попаданий за три независимых броска?',
+['Посчитаем порядки','Промах может быть на первом, втором или третьем месте. Это C₃² = 3 варианта.'],
+['Разберём один порядок','Попал, попал, промахнулся. Перемножаем шансы независимых событий. Получаем 0,6 · 0,6 · 0,4 = 0,144.'],
+['Сложим варианты','Три порядка несовместны и равновероятны. Итог 3 · 0,144 = 0,432, то есть 43,2 %.']],
+['X принимает 0, 1 и 3 с вероятностями 0,2, 0,5 и 0,3. Найди M, D и σ.',
+['Проверим сумму','0,2 + 0,5 + 0,3 = 1. Все три вероятности неотрицательны.'],
+['Найдём центр','M(X) = 0 · 0,2 + 1 · 0,5 + 3 · 0,3 = 1,4.'],
+['Посчитаем среднее квадратов','M(X²) = 0 · 0,2 + 1 · 0,5 + 9 · 0,3 = 3,2.'],
+['Получим разброс','D(X) = 3,2 − 1,4² = 1,24. Стандартное отклонение σ = √1,24 ≈ 1,114.']]
+];
+
+const $=s=>document.querySelector(s);
+const svgPaths={
+ clock:'<circle cx="12" cy="13" r="8"/><path d="M12 8v5l3 2M9 2h6"/>',
+ check:'<path d="m5 12 4 4L19 6"/><circle cx="12" cy="12" r="10"/>',
+ book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>',
+ steps:'<path d="M3 19h6v-5h6V9h6V4M3 5h5M3 9h3"/>',
+ reset:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
+ drag:'<path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/>'
+};
+function icon(id){return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svgPaths[id]}</svg>`}
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=(n,d=3)=>Number(n.toFixed(d)).toString().replace('.',',').replace('-','−');
+const sign=n=>n<0?' − '+fmt(-n):' + '+fmt(n);
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function fact(n){let out=1;for(let i=2;i<=n;i++)out*=i;return out}
+const choose=(n,k)=>fact(n)/(fact(k)*fact(n-k));
+const bin=(n,k,p)=>choose(n,k)*p**k*(1-p)**(n-k);
+const sum=a=>a.reduce((s,n)=>s+n,0);
+function moments(x,p){
+ const m=sum(x.map((v,i)=>v*p[i]));
+ const m2=sum(x.map((v,i)=>v*v*p[i]));
+ const v=Math.max(0,m2-m*m);
+ return [m,v,Math.sqrt(v),m2];
+}
+function math(src){
+ if(window.katex)return katex.renderToString(src,{throwOnError:false,strict:false,trust:false});
+ const simple=src.replace(/\\begin\{cases\}/g,'').replace(/\\end\{cases\}/g,'').replace(/\\dfrac1\{/g,'\\dfrac{1}{').replace(/\\dfrac ([a-z])([a-z])/g,'$1/$2').replace(/\\dfrac1([a-z])/g,'1/$1').replace(/\\overrightarrow\{AB\}/g,'AB').replace(/\\cdots/g,'…').replace(/\\ldots/g,'…').replace(/\\Vert/g,'|').replace(/\\sqrt\{([^{}]*)\}/g,'√($1)').replace(/\\begin\{pmatrix\}/g,'(').replace(/\\end\{pmatrix\}/g,')').replaceAll('&','  ').replaceAll('\\\\',' ; ').replace(/\\(?:d?frac)\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)').replace(/\\(lvert|rvert|lVert|rVert)/g,'|').replace(/\\(quad|qquad|,)/g,' ').replace(/\\(left|right|operatorname|mathrm|mathsf|text)/g,'').replace(/\\([a-zA-Z]+)/g,(all,k)=>({cdot:'·',times:'×',sqrt:'√',int:'∫',Delta:'Δ',sum:'Σ',ne:'≠',ge:'≥',le:'≤',bar:'сопр. ',alpha:'α',varphi:'φ',pi:'π',theta:'θ',sigma:'σ',circ:'°',cup:'∪',cap:'∩',mid:'|',perp:'⊥',vec:'',gets:'←',to:'→',Longleftrightarrow:'⇔'}[k]??k));
+ return `<span class="tex">${esc(simple)}</span>`;
+}
+function formulas(s){return s.split('|').map(f=>`<div class="formula" data-tex="${esc(f)}">${math(f)}</div>`).join('')}
+const matrix=A=>'\\begin{pmatrix}'+A.map(row=>row.join('&')).join('\\\\')+'\\end{pmatrix}';
+const labInfo=[
+ ['Число на плоскости','Перетащи точку или сдвинь ползунки. Длина отрезка задаёт модуль, а поворот от правой полуоси — аргумент.',[['Действительная часть · a',-5,5,3],['Мнимая часть · b',-4,4,2]]],
+ ['Куда переходит квадрат','Столбцы матрицы задают две стороны новой фигуры. Сравни её с пунктирным единичным квадратом.',[['a₁₁',-3,3,2],['a₁₂',-3,3,1],['a₂₁',-3,3,0],['a₂₂',-3,3,2]]],
+ ['Где встречаются прямые','Меняй наклон k и высоту b каждой прямой y = kx + b. Попробуй сделать наклоны одинаковыми.',[['k₁',-3,3,1],['b₁',-4,4,1],['k₂',-3,3,-1],['b₂',-4,4,3]]],
+ ['Угол между векторами','Перетащи конец вектора u. Второй вектор v = (3, 1) закреплён. Совмести u с направлением (−1, 3).',[['Координата uₓ',-5,5,1],['Координата uᵧ',-4,4,3]]],
+ ['Наклон и площадь','На графике f(x) = x²/4. Касательная показывает наклон в точке t, а заливка — площадь от 0 до b.',[['Точка касания · t',-4,4,2,.1],['Правая граница · b',0,4,3,.1]]],
+ ['Сколько будет успехов','В каждой попытке успех имеет шанс p. Дерево показывает первые шаги, столбцы — шансы получить k успехов за все n попыток.',[['Испытания · n',1,12,5],['Шанс успеха · p',0,1,.4,.05]]],
+ ['Центр распределения','Меняй вероятности исходов 0 и 2. Остаток приходится на 5. Если долей не хватает, вторая изменится автоматически.',[['Вероятность X = 0',0,1,.2,.05],['Вероятность X = 2',0,1,.5,.05]]]
+];
+const initial=i=>labInfo[i][2].map(a=>a[3]);
+const coords=topics.map((_,i)=>initial(i));
+const ink='var(--ink)',teal='var(--teal)',orange='var(--orange)',axis='var(--axis)',grid='var(--grid)';
+const line=(x,y,u,v,col=axis,w=1,dash='')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${dash}"/>`;
+const txt=(x,y,str,cls='',anchor='middle')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${esc(str)}</text>`;
+const dot=(x,y,r=6,col=teal)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="var(--paper)" stroke-width="2.5"/>`;
+const rect=(x,y,w,h,col,r=5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="${r}"/>`;
+function plotSettings(){
+ const mobile=window.matchMedia('(max-width:760px)').matches;
+ const w=mobile?480:680,h=mobile?390:450;
+ return {w,h,cx:w/2,cy:h/2,s:Math.min((w-55)/11,(h-45)/9.3)};
+}
+function cartesian(v,t){
+ let {w,h,cx,cy,s}=plotSettings();
+ const [a,b,c,d]=v;
+ if(t===4){cy=h*.78;s=Math.min((w-48)/9.6,(h-42)/6.5)}
+ if(t===1)s=Math.min(s,(h-55)/Math.max(9,2*Math.abs(c+d)),(w-42)/Math.max(11,2*Math.abs(a+b)));
+ if(t===2&&a!==c){
+   const u=(d-b)/(a-c),q=a*u+b;
+   s=Math.min(s,(w-54)/(2*Math.abs(u)),(h-80)/(2*Math.abs(q)));
+ }
+ const X=x=>cx+x*s,Y=y=>cy-y*s;
+ const L=(x,y,u,v,...opts)=>line(X(x),Y(y),X(u),Y(v),...opts);
+ const path=(p,col,fill='none',opacity=.14,width=2.8)=>`<path d="${p.map(([x,y],i)=>(i?'L':'M')+X(x)+' '+Y(y)).join(' ')}" fill="${fill}" fill-opacity="${opacity}" stroke="${col}" stroke-width="${width}" stroke-linejoin="round"/>`;
+ let g='',labels='',facts=[];
+ const step=s<18?Math.ceil(28/s):1;
+ for(let i=step;i*s<=w/2;i+=step)for(const k of [-i,i]){
+   g+=line(X(k),0,X(k),h,grid);
+   if(X(k)>12&&X(k)<w-26)labels+=txt(X(k),cy+19,fmt(k),'small');
+ }
+ for(let i=-Math.floor((h-cy)/s/step)*step;i<=cy/s;i+=step)if(i){
+   g+=line(0,Y(i),w,Y(i),grid);
+   if(Y(i)>28&&Y(i)<h-10)labels+=txt(cx-10,Y(i)+4,fmt(i),'small','end');
+ }
+ g+=line(0,cy,w-9,cy,axis,1.4)+line(cx,h,cx,9,axis,1.4)+`<path d="M${w-16} ${cy-4}l8 4-8 4M${cx-4} 16l4-8 4 8" fill="none" stroke="${axis}" stroke-width="1.6"/>`+labels+txt(cx-10,cy+18,'0','small','end')+txt(w-15,cy-12,t===0?'Re':'x','mathLabel','end')+txt(cx+13,26,t===0?'Im':'y','mathLabel','start');
+ function vector(x,y,color){
+   const angle=Math.atan2(-y,x)*180/Math.PI;
+   return L(0,0,x,y,color,3.2)+(x||y?`<path transform="translate(${X(x)} ${Y(y)}) rotate(${angle})" d="M0 0L-14 -6L-11 0L-14 6Z" fill="${color}"/>`:'');
+ }
+ function label(x,y,str,color='green'){
+   const width=str.length*9+24,px=clamp(X(x)+(x>=0?1:-1)*36,width/2+6,w-width/2-6);
+   let py=clamp(Y(y)+(y>=0?-32:32),24,h-24);
+   if(py<58&&px+width/2>w-62)py=Y(y)+32;
+   return rect(px-width/2,py-16,width,32,'var(--paper)',9)+txt(px,py+6,str,'bold '+color);
+ }
+ if(t===0||t===3){
+   const length=Math.hypot(a,b),phi=(Math.atan2(b,a)+2*Math.PI)%(2*Math.PI),rad=t===0?0:Math.atan2(1,3);
+   const sweep=t===0?phi:Math.atan2(3*b-a,3*a+b);
+   if(t===0){
+    g+=`<circle cx="${cx}" cy="${cy}" r="${length*s}" stroke="${teal}" stroke-dasharray="5 6" stroke-opacity=".46" stroke-width="1.6" fill="none"/>`;
+    g+=path([[0,0],[a,0],[a,b],[0,0]],'none',teal,.105,0)+L(a,0,a,b,teal,1.7,'5 5')+L(0,b,a,b,teal,1.7,'5 5');
+    const deg=phi*180/Math.PI;
+    const quadrant=(a>0?(b>0?'I':'IV'):(b>0?'II':'III'));
+    facts=['Модуль r',fmt(length,2),'Аргумент φ',length?fmt(deg,1)+'°':'—',!length?'Нулевая точка. Угол не определён.':a*b?quadrant+' четверть · опорный угол '+fmt(Math.atan2(Math.abs(b),Math.abs(a))*180/Math.PI,1)+'°':'Точка на '+(a?'действительной':'мнимой')+' оси.'];
+   }else{
+    g+=vector(3,1,orange)+label(3,1,'v','orange');
+    facts=['Угол θ',length?fmt(Math.abs(sweep)*180/Math.PI,1)+'°':'—','Произведение',fmt(3*a+b),!length?'У нулевого вектора нет направления.':! (3*a+b)?'Векторы перпендикулярны.':'Длина u = '+fmt(length,2)+' · длина v = √10'];
+   }
+   if(length&&Math.abs(sweep)>.001){
+     const R=Math.min(53,length*s*.68),end=rad+sweep,mid=rad+sweep/2;
+     g+=`<path d="M${cx} ${cy}L${cx+R*Math.cos(rad)} ${cy-R*Math.sin(rad)}A${R} ${R} 0 ${Math.abs(sweep)>Math.PI?1:0} ${sweep>0?0:1} ${cx+R*Math.cos(end)} ${cy-R*Math.sin(end)}Z" stroke="${orange}" stroke-width="1.7" fill="${orange}" fill-opacity=".12"/>`;
+     g+=txt(cx+(R+17)*Math.cos(mid),cy-(R+17)*Math.sin(mid)+6,t===0?'φ':'θ','mathLabel orange');
+   }
+   g+=t===0?L(0,0,a,b,teal,3.2):vector(a,b,teal);
+   if(t===0&&length>2)g+=txt(X(a/2)-Math.sin(phi)*16,Y(b/2)-Math.cos(phi)*16,'r','mathLabel green');
+   g+=`<circle cx="${X(a)}" cy="${Y(b)}" r="16" fill="${teal}" opacity=".16"/>`+dot(X(a),Y(b),8)+label(a,b,t===0?'z = '+fmt(a)+sign(b)+'i':'u');
+   if(length)g+=dot(cx,cy,4,ink);
+ }else if(t===1){
+   const det=a*d-b*c;
+   g+=`<rect x="${cx}" y="${cy-s}" width="${s}" height="${s}" fill="${orange}" fill-opacity=".12" stroke="${orange}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+   g+=path([[0,0],[a,c],[a+b,c+d],[b,d],[0,0]],teal,teal,.17)+vector(a,c,teal)+vector(b,d,'var(--blue)')+dot(cx,cy,4,ink);
+   facts=['Определитель',fmt(det),'Площадь',fmt(Math.abs(det)),!det?'Фигура выродилась. Обратной матрицы нет.':det<0?'Ориентация изменилась на противоположную.':'Ориентация сохранилась.'];
+ }else if(t===2){
+   for(const [m,k,color] of [[a,b,teal],[c,d,orange]])g+=L(-50,-50*m+k,50,50*m+k,color,3,color===orange?'9 5':'');
+   if(a===c)facts=['Наклон k₁',fmt(a),'Наклон k₂',fmt(c),b===d?'Прямые совпали. Решений бесконечно много.':'Прямые параллельны. Решений нет.'];
+   else{
+     const x=(d-b)/(a-c),y=a*x+b;
+     g+=dot(X(x),Y(y),7,ink)+label(x,y,`(${fmt(x,2)}; ${fmt(y,2)})`);
+     facts=['Решение x',fmt(x),'Решение y',fmt(y),'В точке пересечения оба уравнения верны.'];
+   }
+ }else{
+   const curve=Array.from({length:121},(_,i)=>{const x=(i-60)/10;return [x,x*x/4]});
+   g+=path([[0,0],...Array.from({length:61},(_,i)=>[b*i/60,(b*i/60)**2/4]),[b,0]],'none',teal,.22,0);
+   g+=L(b,0,b,b*b/4,teal,2,'4 4')+path(curve,teal)+L(-10,-5*a-a*a/4,10,5*a-a*a/4,orange,2.6)+dot(X(a),Y(a*a/4),7,orange);
+   facts=['Наклон f′(t)',fmt(a/2),'Площадь S',fmt(b**3/12),'Касательная — оранжевая. Наклон равен t/2, площадь равна b³/12.'];
+ }
+ return [g,facts];
+}
+function distributionGraph(v,t){
+ const {w,h}=plotSettings(),[a,b]=v;
+ let g='',facts,values,ps,start=0,left=58,right=w-30;
+ if(t===5){
+   const n=a,p=b;
+   values=Array.from({length:n+1},(_,i)=>i);
+   ps=values.map(k=>bin(n,k,p));
+   const tree=(x,y,nx,ny,ok)=>{
+     const col=ok?teal:orange;
+     return line(x,y,nx,ny,col,2)+dot(nx,ny,5,col)+txt((x+nx)/2,(y+ny)/2-5,fmt(ok?p:1-p),'bold '+(ok?'green':'orange'));
+   };
+   const endX=w-169;
+   g+=dot(26,99,5,ink);
+   for(const direction of [-1,1]){
+     const y=99+direction*42;
+     g+=tree(26,99,w*.33,y,direction<0);
+     if(n===1)g+=txt(w*.38,y+5,direction<0?'Успех':'Неудача','','start');
+     else for(const second of [-1,1]){
+       const z=y+second*20;
+       g+=tree(w*.33,y,endX,z,second<0)+txt(endX+13,z+5,(direction<0?'У':'Н')+(second<0?'У':'Н')+' · '+fmt((direction<0?p:1-p)*(second<0?p:1-p),4),'','start');
+     }
+   }
+   start=205;
+   g+=txt(20,194,n>2?'Первые 2 шага из '+n+' · У — успех, Н — неудача':'У — успех, Н — неудача','small','start');
+   facts=['Среднее np',fmt(n*p),'Хотя бы один',fmt(1-(1-p)**n,4),'По горизонтали — число успехов k, по вертикали — вероятность P(X = k).'];
+ }else{
+   values=[0,2,5];ps=[a,b,Math.max(0,1-a-b)];
+   const [m,variance,sigma]=moments(values,ps);
+   facts=['Среднее M(X)',fmt(m),'Дисперсия D(X)',fmt(variance),'σ = '+fmt(sigma)+' · сумма вероятностей = 1'];
+   start=105;left=94;right=w-70;
+   g+=rect(16,12,w-88,73,'var(--paper)',12);
+   for(const [i,name] of ['xᵢ','pᵢ'].entries()){
+    g+=txt(41,40+i*31,name,'bold');
+    values.forEach((value,k)=>g+=txt(60+(k+.5)*(w-145)/3,40+i*31,i?fmt(ps[k]):value,i?'green bold':'bold'));
+   }
+ }
+ const base=h-42,H=base-start-23,scale=t===5?Math.max(.25,Math.ceil(Math.max(...ps)*4)/4):1;
+ const X=x=>t===5?left+(x+.5)*(right-left)/values.length:left+(right-left)*x/5;
+ for(let j=0;j<=4;j++){
+   const y=base-H*j/4;
+   g+=line(54,y,w-12,y,j?grid:axis)+txt(50,y+5,fmt(j*scale/4,3),'small axisTick','end');
+ }
+ const bw=Math.min(60,(right-left)/values.length*.66);
+ values.forEach((k,i)=>{
+   const height=ps[i]/scale*H,x=X(k);
+   const compact=values.length>8;
+   const percentage=ps[i]>0 && ps[i]<(compact ? .01 : .001)?(compact?'<1%':'<0,1%'):fmt(ps[i]*100,compact?0:1)+'%';
+   g+=`<g><title>P(X = ${k}) = ${fmt(ps[i],7)}</title>`+rect(x-bw/2,base-height,bw,height,teal,Math.min(5,height/2))+txt(x,base+22,k)+txt(x,base-height-8,t===5?percentage:fmt(ps[i]),values.length>8?'small percent':'small')+'</g>';
+ });
+ if(t===6){
+   const m=moments(values,ps)[0],x=X(m);
+   g+=line(x,start+13,x,base,orange,2.4,'6 4')+txt(x,start+4,'M = '+fmt(m),'orange bold');
+ }
+ return [g,facts];
+}
+function lab(t){
+ const [title,desc,fields]=labInfo[t];
+ return `<section class="card lab"><div class="controls"><h2>${title}</h2><p>${desc}</p>
+ <div class="ranges ${fields.length>2?'multi':''}">${fields.map(([name,min,max,val,step=1],i)=>`<label class="range">${name}<output id="out${i}"></output><input type="range" min="${min}" max="${max}" step="${step}" value="${coords[t][i]}" data-i="${i}" aria-label="${name}"></label>`).join('')}</div>
+ <div class="readout" id="readout" aria-live="polite"></div></div>
+ <div class="board"><svg id="plot" class="${t===0||t===3?'drag':''}" role="img" aria-label="${title}"></svg><button id="reset" title="Сбросить параметры" aria-label="Сбросить параметры">${icon('reset')}</button><span id="plotNote">${t===0||t===3?icon('drag')+'Тяни точку на графике':''}</span></div></section>`;
+}
+function draw(){
+ const t=topic,v=coords[t],svg=$('#plot');
+ if(!svg)return;
+ document.querySelectorAll('.range input').forEach((el,i)=>{
+   el.value=v[i];el.style.setProperty('--pct',(v[i]-Number(el.min))/(el.max-el.min)*100+'%');
+   $('#out'+i).textContent=fmt(v[i]);
+ });
+ const {w,h}=plotSettings();
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const [picture,[a,b,c,d,caption]]=t<5?cartesian(v,t):distributionGraph(v,t);
+ svg.innerHTML=picture;
+ $('#readout').innerHTML=`<div class="results"><div class="value"><small>${a}</small><b>${b}</b></div><div class="value"><small>${c}</small><b>${d}</b></div></div><div class="explain">${caption}</div>`;
+}
+function wireLab(){
+ const t=topic;
+ document.querySelectorAll('.range input').forEach((el,i)=>el.oninput=()=>{
+   const v=coords[t];v[i]=+el.value;
+   if(t===6&&v[0]+v[1]>1)v[1-i]=+(1-v[i]).toFixed(2);
+   draw();
+ });
+ $('#reset').onclick=()=>{coords[t]=initial(t);draw()};
+ draw();
+ if(t!==0&&t!==3)return;
+ const svg=$('#plot');
+ function move(e){
+   const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+   const {cx,cy,s}=plotSettings();
+   coords[t]=[clamp(Math.round((pt.x-cx)/s),-5,5),clamp(Math.round((cy-pt.y)/s),-4,4)];
+   draw();
+ }
+ svg.onpointerdown=e=>{if(e.isPrimary){svg.setPointerCapture(e.pointerId);move(e)}};
+ svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))move(e)};
+}
+const kinds=[
+ ['Сложение','Умножение','Степень i','Сопряжённое','Модуль','Деление','Модуль и аргумент'],
+ ['Сложение','Умножение на число','Произведение','Определитель 2×2','Определитель 3×3','Обратная 2×2','Обратная 3×3'],
+ ['Метод Крамера','Метод Гаусса','Проверка подстановкой'],
+ ['Координаты вектора','Длина вектора','Скалярное произведение','Угол','Перпендикулярность','Прямая через точки','Наклон'],
+ ['Область определения','Сумма','Произведение','Частное','Сложная функция','Первообразная','Определённый интеграл','Площадь'],
+ ['Перестановки','Размещения','Сочетания','Классическая вероятность','Сложение вероятностей','Умножение вероятностей','Формула Бернулли'],
+ ['Закон распределения','Математическое ожидание','Дисперсия','Стандартное отклонение']
+];
+const rnd=(l,h)=>l+Math.floor(Math.random()*(h-l+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const nonzero=()=>pick([-4,-3,-2,-1,1,2,3,4]);
+const pair=(a,b)=>`(${fmt(a)}; ${fmt(b)})`;
+const complex=(x,y)=>`(${fmt(x)}${sign(y)}i)`;
+const answerText=q=>q.answers.map((x,i)=>q.fields[i]+' = '+fmt(x,8)).join(' · ');
+function makeTask(t,k=rnd(0,kinds[t].length-1)){
+ let raw={};
+ function task(prompt,answers,fields,idea,next,solution,tex=''){
+   return {t,k,raw,prompt,answers,fields,hints:[idea,next],solution,tex};
+ }
+ const one=(prompt,value,idea,next,solution,tex)=>task(prompt,[value],['Ответ'],idea,next,solution,tex);
+ if(t===0){
+   let a=nonzero(),b=nonzero(),c=nonzero(),d=nonzero();
+   if(k===6)b=pick([-1,1])*Math.abs(a);
+   const n=rnd(5,99),den=c*c+d*d;
+   raw={a,b,c,d,n};
+   const z=complex(a,b),w=complex(c,d),parts=['Действительная часть','Коэффициент при i'];
+   if(k===0)return task(`Сложи ${z} + ${w}.`,[a+c,b+d],parts,'Сложи отдельно две координаты.',`Первая координата равна ${fmt(a)}${sign(c)}.`,`У мнимой части складываем ${fmt(b)}${sign(d)}. Получаем ${complex(a+c,b+d)}.`);
+   if(k===1)return task(`Вычисли ${z} · ${w}.`,[a*c-b*d,a*d+b*c],parts,'Раскрой четыре произведения.','Произведение двух мнимых частей меняет знак из-за i² = −1.',`Действительная часть ac − bd = ${fmt(a*c)}${sign(-b*d)}. Коэффициент при i равен ad + bc = ${fmt(a*d)}${sign(b*c)}.`);
+   if(k===2){
+    const j=n%4;
+    return task('Вычисли степень и запиши обе части числа.',[[1,0],[0,1],[-1,0],[0,-1]][j],parts,'Степени повторяются каждые четыре шага.',`Найди остаток от деления ${n} на 4.`,`${n} = 4 · ${Math.floor(n/4)} + ${j}. Остаткам 0, 1, 2, 3 соответствуют 1, i, −1, −i. Получаем ${['1','i','−1','−i'][j]}.`,`i^{${n}}`);
+   }
+   if(k===3)return task(`Найди сопряжённое к ${z}.`,[a,-b],parts,'Отрази точку относительно действительной оси.',`Координата ${fmt(a)} останется прежней.`,`Заменяем ${fmt(b)} на ${fmt(-b)} в мнимой части. Получаем ${complex(a,-b)}.`);
+   const r=Math.hypot(a,b);
+   if(k===4)return one(`Найди модуль ${z}.`,r,'Модуль — расстояние от начала координат.',`Сложи квадраты ${a*a} и ${b*b}.`,`По Пифагору r = √(${a*a} + ${b*b}) = √${a*a+b*b}.`);
+   if(k===5)return task(`Раздели ${z} на ${w}.`,[(a*c+b*d)/den,(b*c-a*d)/den],parts,'Домножь верх и низ на сопряжённое к знаменателю.',`Сопряжённое равно ${complex(c,-d)}. Внизу получится ${den}.`,`После умножения сверху ${complex(a*c+b*d,b*c-a*d)}. Делим обе части на ${den}.`);
+   const phi=(Math.atan2(b,a)*180/Math.PI+360)%360;
+   return task(`Запиши параметры тригонометрической формы ${z}. Укажи угол от 0° до 360° без правой границы.`,[r,phi],['Модуль r','Аргумент φ, °'],'Определи четверть по знакам.',`Длины катетов одинаковы, опорный угол 45°.`,`Длина равна √${a*a+b*b}. Точка в ${['I','II','III','IV'][Math.floor(phi/90)]} четверти, поэтому φ = ${phi}°.`);
+ }
+ if(t===1){
+   const n=k===4||k===6?3:2;
+   const randomMatrix=()=>Array.from({length:n},()=>Array.from({length:n},()=>rnd(-3,4)));
+   let A=randomMatrix();
+   while(k>=5&&det(A)===0)A=randomMatrix();
+   const B=randomMatrix(),scalar=nonzero(),D=det(A);
+   raw={A,B,scalar};
+   const str='A='+matrix(A);
+   const both=str+',\\quad B='+matrix(B);
+   if(k<3){
+    const i=rnd(0,1),j=rnd(0,1);
+    Object.assign(raw,{i,j});
+    const v=A[i][j],w=B[i][j],op=['A + B',`(${fmt(scalar)}) · A`,'AB'][k];
+    const y=[v+w,v*scalar,A[i][0]*B[0][j]+A[i][1]*B[1][j]][k];
+    return one(`Найди элемент в строке ${i+1}, столбце ${j+1} матрицы ${op}.`,y,k===2?'Соедини строку слева со столбцом справа.':'Вся работа происходит в одной клетке.',k===2?`Строка A равна ${pair(...A[i])}.`:`В нужной клетке A стоит ${fmt(v)}.`,[`${fmt(v)}${sign(w)} = ${fmt(y)}.`,`${fmt(v)} · (${fmt(scalar)}) = ${fmt(y)}.`,`Берём столбец ${pair(B[0][j],B[1][j])} из B. Сумма произведений равна ${fmt(A[i][0]*B[0][j])}${sign(A[i][1]*B[1][j])} = ${fmt(y)}.`][k],k===1?str:both);
+   }
+   const [a,b,c,d,e,f,g,h,i]=A.flat();
+   const calc=n===2?`${fmt(a*d)}${sign(-b*c)} = ${fmt(D)}`:`(${[a*e*i,b*f*g,c*d*h].map(x=>'('+fmt(x)+')').join(' + ')}) − (${[c*e*g,b*d*i,a*f*h].map(x=>'('+fmt(x)+')').join(' + ')}) = ${fmt(D)}`;
+   if(k<=4)return one('Вычисли определитель матрицы A.',D,n===2?'Вычти побочную диагональ из главной после перемножения.':'Используй правило Саррюса.',n===2?`Главная диагональ даёт ${fmt(a*d)}.`:`Вниз по диагоналям идут произведения ${[a*e*i,b*f*g,c*d*h].join(', ')}.`,`Определитель равен ${calc}.`,str);
+   const adj=A.map((row,r)=>row.map((_,s)=>(-1)**(r+s)*det(A.filter((_,u)=>u!==s).map(line=>line.filter((_,v)=>v!==r)))));
+   const indices=adj.flatMap((row,r)=>row.map((_,s)=>`Стр. ${r+1}, ст. ${s+1}`));
+   return task('Найди обратную матрицу. Заполни клетки по строкам.',adj.flat().map(x=>x/D),indices,'Сначала вычисли определитель.',`det A = ${fmt(D)}. ${n===2?'Поменяй элементы главной диагонали местами и смени знаки двух остальных.':'Вычисли миноры, расставь знаки и транспонируй.'}`,`det A = ${calc}. Строки транспонированной матрицы дополнений — ${adj.map(row=>'('+row.join('; ')+')').join(', ')}. Раздели каждую клетку на ${fmt(D)}.`,str);
+ }
+ if(t===2){
+   const x=rnd(-5,5),y=rnd(-5,5),a=k===1?1:nonzero(),b=nonzero(),c=nonzero();
+   let d=nonzero();while(a*d===b*c)d=nonzero();
+   const e=a*x+b*y,f=c*x+d*y,D=a*d-b*c;
+   const u=x+pick([0,1]),v=y;
+   raw={a,b,c,d,e,f,u,v};
+   const system=`\\begin{cases}${a}x${sign(b)}y=${e}\\\\${c}x${sign(d)}y=${f}\\end{cases}`.replaceAll('−','-');
+   if(k===2)return one(`Подходит ли пара ${pair(u,v)}? Введи 1 для «да» или 0 для «нет».`,+(u===x),'Должны выполняться оба равенства.',`Сначала посчитай ${a} · (${u}) + (${b}) · (${v}).`,`Слева получаются ${a*u+b*v} и ${c*u+d*v}. Справа стоят ${e} и ${f}. ${u===x?'Пара подходит.':'Пара не подходит.'}`,system);
+   return task(`Реши систему методом ${k?'Гаусса':'Крамера'}.`,[x,y],['x','y'],k?'Убери x из второй строки.':'Найди определитель коэффициентов.',k?`Из второй строки вычти первую, умноженную на ${c}.`:`Δ = ${a*d} − (${b*c}) = ${D}.`,k?`После вычитания получаем ${d-c*b}y = ${f-c*e}. Значит y = ${y}. Подставляем в первую строку и получаем x = ${x}.`:`Δ = ${D}, Δₓ = ${e*d-b*f}, Δᵧ = ${a*f-e*c}. Делим два последних определителя на Δ. Проверка даёт ${e} и ${f}.`,system);
+ }
+ if(t===3){
+   const a=nonzero(),b=nonzero(),c=nonzero(),d=rnd(-4,4);
+   let u=c,v=d;
+   if(k===3)[u,v]=pick([[a,b],[-a,-b],[-b,a],[b,-a],[a-b,b+a]]);
+   if(k===4&&rnd(0,1))[u,v]=[-b,a];
+   raw={a,b,u,v};
+   const dot=a*u+b*v,p=`u = ${pair(a,b)}, v = ${pair(u,v)}.`,points=`A${pair(a,b)} и B${pair(a+u,b+v)}`;
+   if(k===0)return task(`Даны ${points}. Найди вектор AB.`,[u,v],['По x','По y'],'Вычитай начало из конца.',`Первая координата ${a+u} − (${a}).`,`AB = (${a+u} − (${a}); ${b+v} − (${b})) = ${pair(u,v)}.`);
+   if(k===1)return one(`Найди длину вектора ${pair(a,b)}.`,Math.hypot(a,b),'Примени теорему Пифагора.','Возведи каждую координату в квадрат.',`Длина равна √(${a*a} + ${b*b}) = √${a*a+b*b}.`);
+   if(k===2||k===4)return one(p+(k===2?' Найди скалярное произведение.':' Перпендикулярны ли векторы? 1 — да, 0 — нет.'),k===2?dot:+(dot===0),'Перемножь соответствующие координаты.',`Первое произведение равно ${a*u}.`,`u · v = ${a*u}${sign(b*v)} = ${dot}.`+(k===4?(dot?' Угол не прямой.':' Угол прямой.'):''));
+   if(k===3)return one(p+' Найди угол в градусах.',Math.round(Math.acos(clamp(dot/Math.hypot(a,b)/Math.hypot(u,v),-1,1))*180/Math.PI),'Начни со скалярного произведения.',`Раздели ${dot} на произведение длин.`,`cos θ = ${dot} / (√${a*a+b*b} · √${u*u+v*v}). Возьми арккосинус в градусах.`);
+   const slope=v/u;
+   return task(`Через ${points} проведена прямая y = kx + b. `+(k===5?'Найди k и b.':'Найди k.'),k===5?[slope,b-slope*a]:[slope],k===5?['k','b']:['k'],'Наклон — изменение y, делённое на изменение x.',`Сдвиг по x равен ${u}, по y — ${v}.`,`k = ${v} / (${u}).`+(k===5?` Из точки A следует b = ${b} − k · (${a}).`:''));
+ }
+ if(t===4){
+   const a=rnd(1,5),b=rnd(1,6),x=rnd(1,4),m=rnd(2,5);
+   raw={a,b,x,m};
+   if(k===0)return one('Найди наименьшее x из области определения.',b/a,'Подкоренное выражение должно быть неотрицательным.',`Реши неравенство ${a}x ≥ ${b}.`,`Делим на положительное число ${a}. Получаем x ≥ ${b}/${a}.`,`f(x)=\\sqrt{${a}x-${b}}`);
+   if(k<=4){
+    const expr=['',`${a}x^2+${b}x`,`(${a}x+${b})x^2`,`\\dfrac{${a}x}{x+${b}}`,`(${a}x+${b})^${m}`][k];
+    const deriv=['',`${2*a}x + ${b}`,`${a}x² + (${a}x + ${b}) · 2x`,`${a*b} / (x + ${b})²`,`${m*a} · (${a}x + ${b})^${m-1}`][k];
+    return one(`Вычисли значение производной в точке x = ${x}.`,[0,2*a*x+b,a*x*x+(a*x+b)*2*x,a*b/(x+b)**2,m*a*(a*x+b)**(m-1)][k],['','Возьми производную каждого слагаемого.','Применяй правило (uv)′ = u′v + uv′.','В числителе производной будет u′v − uv′.','Сначала продифференцируй внешнюю степень.'][k],['','Производная x² равна 2x.',`Производная первой скобки равна ${a}.`,`Знаменатель нужно возвести в квадрат. Производная знаменателя равна 1.`,`Производная внутреннего выражения равна ${a}.`][k],`f′(x) = ${deriv}. Теперь подставь x = ${x}.`,`f(x)=${expr}`);
+   }
+   if(k===5)return one('Укажи коэффициент K у степени x в первообразной.',a/(m+1),'Подними степень на единицу.','При дифференцировании новая степень станет множителем.',`Нужно, чтобы ${m+1} · K = ${a}. Значит K = ${a}/${m+1}.`,`\\int ${a}x^{${m}}\\,dx=Kx^{${m+1}}+C`);
+   if(k===6)return one('Вычисли определённый интеграл.',a/2*(m*m-1)+b*(m-1),'Найди первообразную прямой.',`F(x) = ${a}x²/2 + ${b}x.`,`Вычитаем F(1) из F(${m}). Получаем ${a} · (${m*m} − 1)/2 + ${b} · ${m-1}.`,`\\int_1^{${m}} (${a}x+${b})\\,dx`);
+   return one(`Найди площадь между графиком y = x − ${b} и осью x на [0; ${b+x}].`,(b*b+x*x)/2,'Разбей область там, где функция меняет знак.',`График пересекает ось в x = ${b}.`,`Получаются два прямоугольных треугольника. Сумма площадей равна (${b}² + ${x}²)/2.`);
+ }
+ if(t===5){
+   const n=rnd(4,8),r=rnd(2,n-1),a=k===6?rnd(3,7):rnd(1,8),b=rnd(1,9),p=a/10;
+   raw={n,r,a,b};
+   if(k===0)return one(`Сколькими способами можно расставить ${n} разных книг в ряд?`,fact(n),'Использованы все книги, порядок важен.',`Первую книгу выбираем ${n} способами, вторую — ${n-1}.`,`Перемножаем количества вариантов до единицы. Получаем ${n}! = ${fact(n)}.`);
+   if(k===1||k===2)return one(k===1?`Из ${n} участников выбери ${r} призёров с разными местами. Сколько вариантов без ничьих?`:`Сколько групп по ${r} человек можно выбрать из ${n}?`,k===1?fact(n)/fact(n-r):choose(n,r),k===1?'Места различаются, порядок важен.':'Внутри группы порядок не важен.',`Начни с произведения ${n}! / ${n-r}!.`,k===1?`Число размещений равно ${n}! / ${n-r}!.`:`Каждая группа встречается ${r}! раз. Делим ${n}! на (${n-r}! · ${r}!).`);
+   if(k===3)return one(`Из ${n} одинаковых на ощупь шаров ${r} красных. Каков шанс вынуть красный при равновероятном выборе?`,r/n,'Раздели благоприятные исходы на все.',`Всего исходов ${n}.`,`Подходят ${r} из ${n}. Вероятность ${r}/${n}.`);
+   if(k===4)return one(`Равновероятно выбирают число от 1 до ${2*n} включительно. Каков шанс, что оно чётное или не больше ${r}?`,(n+r-Math.floor(r/2))/(2*n),'Есть исходы, удовлетворяющие обоим условиям.',`Среди первых ${r} чисел чётных ровно ${Math.floor(r/2)}.`,`Благоприятных исходов ${n} + ${r} − ${Math.floor(r/2)}. Делим на ${2*n}.`);
+   if(k===5)return one(`Два независимых события имеют вероятности ${fmt(p)} и ${fmt(b/10)}. Найди вероятность обоих.`,a*b/100,'Для независимых событий перемножай шансы.','Переведи десятичные доли в десятые.',`Перемножь ${a}/10 и ${b}/10. Получится ${a*b}/100.`);
+   return one(`В ${n} независимых испытаниях шанс успеха каждый раз ${fmt(p)}. Каков шанс ровно ${r} успехов?`,bin(n,r,p),'Примени формулу Бернулли.',`Выбери ${r} мест для успехов среди ${n}. Это ${choose(n,r)} вариантов.`,`Вероятность одного порядка равна ${fmt(p)}^${r} · ${fmt(1-p)}^${n-r}. Умножь её на ${choose(n,r)}.`);
+ }
+ const x=[0,rnd(1,3),rnd(4,7)],a=rnd(1,7),b=rnd(1,9-a),p=[a/10,b/10,(10-a-b)/10];
+ raw={x,p};
+ const [mean,variance,sigma,m2]=moments(x,p);
+ const query=['Найди недостающую вероятность.','Найди M(X).','Найди D(X).','Найди σ.'][k];
+ return one(`Значения X — ${x.join('; ')}. Вероятности в том же порядке — ${fmt(p[0])}; ${fmt(p[1])}; ${k?fmt(p[2]):'?'}. ${query}`,[p[2],mean,variance,sigma][k],['Сумма всех вероятностей равна 1.','Используй взвешенную сумму.','Вычти квадрат среднего из среднего квадратов.','Начни с дисперсии.'][k],k?`Вклад второго значения в среднее равен ${x[1]} · ${fmt(p[1])}.`:'Вычти две известные доли из единицы.',k?`M = ${x[1]} · ${fmt(p[1])} + ${x[2]} · ${fmt(p[2])} = ${fmt(mean)}.`+(k>1?` M(X²) = ${fmt(m2)}. D = ${fmt(m2)} − ${fmt(mean)}² = ${fmt(variance)}.`:'')+(k===3?` Возьми корень из ${fmt(variance)}.`:''):`1 − ${fmt(p[0])} − ${fmt(p[1])} = ${fmt(p[2])}.`);
+}
+function det(A){
+ if(A.length===1)return A[0][0];
+ if(A.length===2)return A[0][0]*A[1][1]-A[0][1]*A[1][0];
+ const [[a,b,c],[d,e,f],[g,h,i]]=A;
+ return a*e*i+b*f*g+c*d*h-c*e*g-b*d*i-a*f*h;
+}
+function parseNumber(value){
+ const s=String(value).trim().toLowerCase().replace(/[−–]/g,'-').replace(/,/g,'.').replace(/\s+/g,'').replace(/°$/,'').replace(/sqrt\(?([\d.]+)\)?/g,'√$1').replace(/√\(([\d.]+)\)/g,'√$1');
+ const parts=s.split('/');
+ if(parts.length>2)return NaN;
+ const vals=parts.map(x=>{const m=x.match(/^([-+]?)(\d+(?:\.\d*)?|\.\d+)?(?:√(\d+(?:\.\d*)?|\.\d+))?$/);if(!m||(!m[2]&&!m[3]))return NaN;const v=(m[2]?Number(m[2]):1)*(m[3]?Math.sqrt(Number(m[3])):1);return m[1]==='-'?-v:v});
+ const result=vals[0]/(vals[1]??1);
+ return Number.isFinite(result)?result:NaN;
+}
+function matches(q,inputs){
+ return inputs.length===q.answers.length&&inputs.every((v,i)=>{
+   const answer=q.answers[i],value=parseNumber(v);
+   if(!Number.isFinite(value))return false;
+   if(q.t===5&&q.k>=3&&(value<0||value>1))return false;
+   if(Number.isInteger(answer))return Math.abs(answer-value)<1e-9;
+   return Math.abs(value-answer)<=(q.t===5&&q.k>=3?Math.max(.0005,Math.abs(answer)*.02):Math.max(.005000001,Math.abs(answer)*.005));
+ });
+}
+const key='matpractice.ivt.v1';
+let storageOK=true;
+function readState(){
+ try{return JSON.parse(localStorage.getItem(key))||{}}catch{storageOK=false;return {}}
+}
+const loaded=readState();
+let scores=Array.isArray(loaded.scores)&&loaded.scores.length===7?loaded.scores:topics.map(()=>0);
+let exam=loaded.exam||null;
+let topic=exam&&!exam.done?7:0,tab=0;
+const practice=[],steps=topics.map(()=>1);
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({scores,exam}));storageOK=true}catch{storageOK=false}
+ updateScore();
+}
+function updateScore(){
+ $('#progress').innerHTML=icon('check')+`<span class="long">Решено</span> ${sum(scores)}`;
+}
+function progress(){
+ const dlg=$('#dialog');
+ dlg.innerHTML='<h2>Прогресс по темам</h2>'+topics.map((name,i)=>`<div class="between scoreLine"><span>${name}</span><b>${scores[i]}</b></div>`).join('')+`<p class="tip">Засчитывается каждая верно решённая задача до открытия решения. Верные ответы пробника добавляются после завершения. ${storageOK?'Результаты сохраняются в этом браузере.':'Хранилище браузера недоступно. Прогресс сохранится только до закрытия страницы.'}</p><form method="dialog" class="actions"><button class="primary">Закрыть</button></form>`;
+ dlg.showModal();
+}
+function showMenu(){
+ $('#menu').innerHTML=short.map((name,i)=>`<button data-topic="${i}" ${topic===i?'aria-current="page"':''}>${i===7?icon('clock'):''}${name}</button>`).join('');
+ $('#menu').querySelectorAll('button').forEach((el,i)=>{
+   el.disabled=!!(exam&&!exam.done&&i!==7);
+   el.onclick=()=>{if(topic===i)return;topic=i;tab=0;render();window.scrollTo(0,0)};
+ });
+ const locked=exam&&!exam.done;
+ $('#compact').innerHTML='<select aria-label="Выбрать тему" '+(locked?'disabled':'')+'>'+(topic===7?'<option selected disabled>Все темы</option>':'')+short.slice(0,7).map((name,i)=>'<option value="'+i+'" '+(topic===i?'selected':'')+'>'+name+'</option>').join('')+'</select><button '+(topic===7?'aria-current="page"':'')+'>'+icon('clock')+'Пробник</button>';
+ $('#compact select').onchange=e=>$('#menu [data-topic="'+e.target.value+'"]').click();
+ $('#compact button').onclick=()=>$('#menu [data-topic="7"]').click();
+ const current=$('#menu [aria-current]');
+ if(current)$('#menu').scrollLeft=current.offsetLeft-$('#menu').offsetLeft-($('#menu').clientWidth-current.clientWidth)/2;
+ updateScore();
+}
+function title(iconName,heading){return `<div class="sectionTitle"><span class="badge">${icon(iconName)}</span><h2>${heading}</h2></div>`}
+function exampleHTML(){
+ const [question,...parts]=examples[topic],n=steps[topic];
+ return `<div class="between">${title('steps','Пример по шагам')}<span class="counter">Шаг ${n} из ${parts.length}</span></div><p>${question}</p>`+
+ parts.slice(0,n).map(([name,body])=>`<div class="step"><strong>${name}</strong>${body}</div>`).join('')+`<div class="actions">${n<parts.length?'<button class="primary" id="nextStep">Следующий шаг</button>':'<button class="primary" id="toPractice">Реши сам</button>'}${n>1?'<button id="restart">Сначала</button>':''}</div>`;
+}
+function wireSteps(){
+ function update(n){steps[topic]=n;$('#example').innerHTML=exampleHTML();wireSteps()}
+ if($('#nextStep'))$('#nextStep').onclick=()=>update(steps[topic]+1);
+ if($('#restart'))$('#restart').onclick=()=>update(1);
+ if($('#toPractice'))$('#toPractice').onclick=()=>{tab=1;render();window.scrollTo(0,0)};
+}
+function questionHTML(q){
+ return `<div class="question">${esc(q.prompt)}${q.tex?formulas(q.tex):''}</div>`;
+}
+function fieldsHTML(q,values=[],index=0,disabled=false){
+ const matrixSize=q.t===1&&q.k>=5?q.raw.A.length:0;
+ return `<div class="answers" ${matrixSize?`style="display:grid;grid-template-columns:repeat(${matrixSize},minmax(0,1fr));max-width:510px"`:''}>`+
+ q.fields.map((name,j)=>`<label>${esc(name)}<input autocomplete="off" type="text" inputmode="text" maxlength="60" data-q="${index}" data-j="${j}" value="${esc(values[j]??'')}" ${disabled?'disabled':''}></label>`).join('')+'</div>';
+}
+const guide='Можно вводить дроби, десятичные и корни: 1/2, 0,5, √13, 2√2, √13/2. Десятичные округляй до сотых.';
+function answerHelp(q){
+ return q.t===5&&q.k>=3?'Укажи долю от 0 до 1. Для точности используй дробь или округли до 8 знаков.':guide;
+}
+function solution(q){
+ return `<div class="solution"><h3>Решение</h3><p>${esc(q.solution)}</p><p class="good"><b>${esc(answerText(q))}</b></p></div>`;
+}
+function fresh(t,choice=-1){
+ const last=practice[t]?.q;
+ let q;
+ for(let attempt=0;attempt<10;attempt++){
+   q=makeTask(t,choice===-1?undefined:choice);
+   if(q.prompt!==last?.prompt||q.tex!==last?.tex)break;
+ }
+ return {q,choice,values:q.answers.map(()=>''),hints:0,tried:false,won:false,shown:false,feedback:''};
+}
+function practiceHTML(){
+ const state=practice[topic]??=fresh(topic);
+ const {q,values,hints,tried,won,shown,feedback,choice}=state;
+ return `<section class="practice card pad"><div class="between"><h2>Реши сам</h2>
+ <select aria-label="Вид задачи" id="kind"><option value="-1">Случайная задача</option>${kinds[topic].map((name,i)=>`<option value="${i}" ${choice===i?'selected':''}>${name}</option>`).join('')}</select></div>
+ ${questionHTML(q)}<form id="attempt">${fieldsHTML(q,values,0,won||shown)}<div class="note">${answerHelp(q)}</div>
+ <div class="actions">${!won&&!shown?'<button class="primary">Проверить</button>':''}
+ ${!won&&!shown&&hints<2?'<button type="button" id="hint">Подсказка</button>':''}
+ ${tried&&!shown?'<button type="button" id="solution">Показать решение</button>':''}
+ <button type="button" id="again" class="${won||shown?'primary':''}">Новая задача</button></div></form>
+ <div class="message ${won?'good':'bad'}" role="status">${esc(feedback)}</div>${q.hints.slice(0,hints).map((text,i)=>`<div class="hint"><b>Подсказка ${i+1}.</b> ${esc(text)}</div>`).join('')}
+ ${shown?solution(q):''}</section>`;
+}
+function wirePractice(){
+ const state=practice[topic],q=state.q;
+ const rerender=()=>{ $('#content').innerHTML=practiceHTML();wirePractice() };
+ $('#kind').onchange=e=>{practice[topic]=fresh(topic,+e.target.value);rerender()};
+ $('#again').onclick=()=>{practice[topic]=fresh(topic,state.choice);rerender()};
+ $('#attempt').oninput=e=>{if(e.target.matches('input'))state.values[+e.target.dataset.j]=e.target.value};
+ $('#attempt').onsubmit=e=>{
+   e.preventDefault();
+   if(state.won||state.shown)return;
+   if(state.values.some(s=>!Number.isFinite(parseNumber(s)))){
+     state.feedback='Заполни все поля числами. Знаменатель дроби должен отличаться от нуля.';
+   }else{
+     state.tried=true;
+     state.won=matches(q,state.values);
+     state.feedback=state.won?'Верно! Задача засчитана.':'Пока не сходится. Проверь вычисления и попробуй ещё раз.';
+     if(state.won){scores[topic]++;save()}
+   }
+   rerender();
+ };
+ if($('#hint'))$('#hint').onclick=()=>{state.hints++;rerender()};
+ if($('#solution'))$('#solution').onclick=()=>{state.shown=true;if(!state.won)state.feedback='';rerender()};
+}
+function render(){
+ showMenu();
+ const app=$('#app');
+ if(topic===7){renderExam();return}
+ app.innerHTML=`<div class="lead"><h1>${topics[topic]}</h1><div class="tabs">${['Изучить','Реши сам','Шпаргалка'].map((name,i)=>`<button aria-pressed="${i===tab}">${name}</button>`).join('')}</div></div><div id="content"></div>`;
+ document.querySelectorAll('.tabs button').forEach((el,i)=>el.onclick=()=>{if(tab!==i){tab=i;render()}});
+ if(tab===0){
+   $('#content').innerHTML=lab(topic)+`<div class="below"><section class="card pad">${title('book','Коротко о главном')}`+
+   lessons[topic].map(([name,copy,tex],i)=>`<details ${i===0?'open':''}><summary>${name}</summary><div class="copy">${copy}${formulas(tex)}</div></details>`).join('')+`</section><section class="card pad example" id="example">${exampleHTML()}</section></div>`;
+   wireLab();wireSteps();
+ }else if(tab===1){$('#content').innerHTML=practiceHTML();wirePractice()}
+ else $('#content').innerHTML='<div class="cheats">'+lessons[topic].map(([name,copy,tex])=>`<section class="card pad"><h3>${name}</h3>${formulas(tex)}</section>`).join('')+'</div>';
+}
+function startExam(){
+ const questions=topics.map((_,t)=>makeTask(t));
+ exam={questions,values:questions.map(q=>q.answers.map(()=>'')),end:Date.now()+45*60*1000,done:false};
+ save();render();window.scrollTo(0,0);
+}
+function finish(timed=false){
+ if(!exam||exam.done)return;
+ $('#dialog').close();
+ exam.done=true;exam.timed=timed;
+ exam.correct=exam.questions.map((q,i)=>matches(q,exam.values[i]));
+ exam.correct.forEach((ok,i)=>{if(ok)scores[exam.questions[i].t]++});
+ save();render();window.scrollTo(0,0);
+}
+function tick(){
+ if(!exam||exam.done)return;
+ const left=Math.ceil((exam.end-Date.now())/1000);
+ if(left<=0){finish(true);return}
+ const clock=$('#clock');
+ if(clock){clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');clock.classList.toggle('bad',left<300)}
+}
+function confirmFinish(){
+ const missing=exam.values.filter(row=>row.some(s=>!Number.isFinite(parseNumber(s)))).length;
+ const dlg=$('#dialog');
+ dlg.innerHTML=`<h2>Завершить пробник?</h2><p>${missing?'Задач с пустыми полями или неверным форматом чисел — '+missing+'. Они будут засчитаны как ошибки.':'Все поля заполнены. После сдачи появится разбор.'}</p><div class="actions"><button class="primary" id="submitExam">Сдать работу</button><button id="backExam">Вернуться</button></div>`;
+ $('#submitExam').onclick=()=>finish();$('#backExam').onclick=()=>dlg.close();dlg.showModal();
+}
+function renderExam(){
+ const app=$('#app');
+ if(!exam){
+   app.innerHTML=`<section class="card pad examIntro"><h1>Пробник</h1><p>7 заданий, по одному из каждой темы. На всю работу — 45 минут. Можно отвечать в любом порядке. Подсказки и учебные разделы откроются после сдачи.</p><p>${guide} Для малых вероятностей используй точную дробь или 8 знаков.</p><p>Отсчёт идёт и при закрытой вкладке. По истечении времени ответы проверятся автоматически.</p><button class="primary" id="startExam">Начать пробник</button></section>`;
+   $('#startExam').onclick=startExam;return;
+ }
+ if(exam.done){
+   const count=exam.correct.filter(Boolean).length;
+   const mistakes=exam.questions.filter((q,i)=>!exam.correct[i]).map(q=>topics[q.t]);
+   app.innerHTML=`<div class="examList"><section class="card pad"><h1>${count} из 7 верно</h1><p>${exam.timed?'Время истекло. ':''}${mistakes.length?'Повтори темы · '+mistakes.join(', '):'Все задачи решены правильно.'}</p><div class="actions"><button id="newExam" class="primary">Новый пробник</button></div></section>`+
+   exam.questions.map((q,i)=>`<section class="card pad"><h2 class="${exam.correct[i]?'good':'bad'}">${topics[q.t]} · ${exam.correct[i]?'верно':'ошибка'}</h2>${questionHTML(q)}<p>Твой ответ — ${exam.values[i].map(x=>esc(x||'пропуск')).join('; ')}</p>${exam.correct[i]?'':solution(q)+`<div class="actions"><button data-review="${q.t}">Разобрать тему</button></div>`}</section>`).join('')+'</div>';
+   $('#newExam').onclick=()=>{exam=null;save();render()};
+   document.querySelectorAll('[data-review]').forEach(el=>el.onclick=()=>{topic=+el.dataset.review;tab=0;render();window.scrollTo(0,0)});
+   return;
+ }
+ app.innerHTML=`<div class="examList"><div class="between timerBar"><h2>Пробник</h2><span id="clock" class="clock" role="timer"></span><button class="primary" id="finish">Завершить</button></div><div class="note">Округляй до 3 знаков после запятой, вероятности — до 8. Можно вводить дроби.</div>`+
+ exam.questions.map((q,i)=>`<section class="card pad"><h3>${i+1}. ${topics[q.t]}</h3>${questionHTML(q)}${fieldsHTML(q,exam.values[i],i)}</section>`).join('')+'<button class="primary" id="finishBottom">Завершить пробник</button></div>';
+ document.querySelectorAll('.answers input').forEach(input=>input.oninput=()=>{
+   if(Date.now()>=exam.end){finish(true);return}
+   exam.values[+input.dataset.q][+input.dataset.j]=input.value;save();
+ });
+ $('#finish').onclick=$('#finishBottom').onclick=confirmFinish;tick();
+}
+$('#progress').onclick=progress;
+window.addEventListener('resize',()=>{if(topic<7&&tab===0)draw()});
+window.addEventListener('pageshow',tick);
+document.addEventListener('visibilitychange',tick);
+setInterval(tick,500);
+render();
+window.addEventListener('DOMContentLoaded',()=>{if(window.katex)document.querySelectorAll('[data-tex]').forEach(el=>el.innerHTML=math(el.dataset.tex))});
+</script>
+</body>
+</html>
