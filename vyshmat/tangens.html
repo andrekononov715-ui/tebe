@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тангенс на пальцах</title>
+<meta name="claude:search" content="Интерактивный тренажёр по тригонометрии: единичная окружность, на которой можно тянуть точку и ползунки угла и длины. Видно, откуда берутся синус, косинус, тангенс и котангенс, их знаки по четвертям и как найти угол комплексного числа. Похоже на школьную тетрадь в клетку с цветными отрезками и мини-тестом.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcff,#0f1420);--ink:light-dark(#141a2b,#e9edf7);--mute:light-dark(#5b6378,#9aa3bb);
+--grid:light-dark(#dde6f6,#1d2638);--axis:light-dark(#8b95ad,#59647e);--card:light-dark(#ffffff,#161d2d);--line:light-dark(#d7deec,#283248);
+--cos:#1f5fd6;--sin:#e0342f;--tg:#7a3cf0;--ctg:#d98a00;--ok:#14915a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--cos:#5b93ff;--sin:#ff6b5e;--tg:#a985ff;--ctg:#ffb52e}}
+:root[data-theme=dark]{--cos:#5b93ff;--sin:#ff6b5e;--tg:#a985ff;--ctg:#ffb52e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(16px,4vw)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.lead{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;touch-action:none}
+svg{display:block;width:100%;height:auto;user-select:none}
+.panel{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tg);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+.vals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.v{border-radius:12px;padding:10px 12px;border:2px solid}
+.v b{display:block;font-size:13px;font-weight:600}
+.v span{font-size:26px;font-weight:800;line-height:1.15}
+.v small{display:block;color:var(--mute);font-size:14px}
+.v.c{border-color:var(--cos)}.v.c b{color:var(--cos)}
+.v.s{border-color:var(--sin)}.v.s b{color:var(--sin)}
+.v.t{border-color:var(--tg)}.v.t b{color:var(--tg)}
+.v.k{border-color:var(--ctg)}.v.k b{color:var(--ctg)}
+.f{font-size:17px}
+.f .c{color:var(--cos);font-weight:700}.f .s{color:var(--sin);font-weight:700}.f .t{color:var(--tg);font-weight:700}.f .k{color:var(--ctg);font-weight:700}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.q{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px;color:var(--mute)}
+.q.on{border:2px solid var(--ink);color:var(--ink);font-weight:600}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:36px 0 12px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ideas p{margin:6px 0 0}
+.ideas h3{margin:0;font-size:18px}
+.quiz{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.quiz input{font:inherit;font-size:16px;width:110px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#qz{font-size:30px;font-weight:800}
+#qmsg{min-height:1.6em;font-weight:600}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Тангенс на пальцах</h1>
+<p class="lead">Тяни точку P на рисунке или ползунки. Синий отрезок — шаг вбок (a), красный — шаг вверх (b). Тангенс — это просто «вверх ÷ вбок», то есть насколько круто идёт линия.</p>
+
+<div class="main">
+<div class="board"><svg id="pic" viewBox="-2.2 -2.2 4.4 4.4" aria-label="Единичная окружность с точкой P"></svg></div>
+
+<div class="panel">
+<div class="card">
+<label for="ang"><span>Угол φ</span><span id="angT"></span></label>
+<input id="ang" type="range" min="0" max="359" step="1" value="135">
+<label for="len"><span>Длина r (модуль)</span><span id="lenT"></span></label>
+<input id="len" type="range" min="0.3" max="1.9" step="0.01" value="1.41">
+<div class="small">Табличные углы:</div>
+<div class="pre" id="pre"></div>
+</div>
+
+<div class="card">
+<div class="f" id="frm"></div>
+<div class="vals" style="margin-top:10px">
+<div class="v c"><b>cos φ = a / r</b><span id="vc"></span><small id="ec"></small></div>
+<div class="v s"><b>sin φ = b / r</b><span id="vs"></span><small id="es"></small></div>
+<div class="v t"><b>tg φ = b / a</b><span id="vt"></span><small id="et"></small></div>
+<div class="v k"><b>ctg φ = a / b</b><span id="vk"></span><small id="ek"></small></div>
+</div>
+</div>
+
+<div class="card">
+<b>Как найти угол по точке (два шага)</b>
+<div id="steps" class="f" style="margin-top:6px"></div>
+<div class="quad" id="quad"></div>
+</div>
+</div>
+</div>
+
+<h2>Что надо понять</h2>
+<div class="ideas">
+<div class="card"><h3>Тангенс — это наклон</h3><p>tg = b / a: на сколько поднимаешься, если шагнуть на 1 вправо. tg = 1 — линия под 45°, tg = 3 — очень круто, tg = 0 — горизонтально.</p></div>
+<div class="card"><h3>Длина не важна</h3><p>Двигай ползунок r: a и b растут, а tg и угол не меняются. Поэтому угол комплексного числа ищут через tg = b/a.</p></div>
+<div class="card"><h3>Котангенс — наоборот</h3><p>ctg = a / b = 1 / tg. Насколько уходишь вбок, если подняться на 1. Фиолетовый отрезок лежит на линии x = 1, оранжевый — на линии y = 1.</p></div>
+<div class="card"><h3>Знак говорит мало</h3><p>У (1; 1) и (−1; −1) tg одинаковый = 1, а углы 45° и 225°. Поэтому четверть всегда смотри по рисунку: знаки a и b.</p></div>
+<div class="card"><h3>Когда tg нет</h3><p>Если a = 0 (точка на вертикальной оси, 90° или 270°), делить на 0 нельзя — tg не существует. Если b = 0 — не существует ctg.</p></div>
+</div>
+
+<h2>Проверь себя</h2>
+<div class="card">
+<p style="margin-top:0">Найди угол φ (в градусах, от 0 до 360) для комплексного числа:</p>
+<div id="qz"></div>
+<div class="quiz" style="margin-top:10px">
+<input id="qin" type="number" inputmode="numeric" placeholder="градусы" aria-label="Ответ в градусах">
+<button id="qchk">Проверить</button>
+<button id="qhint">Подсказка</button>
+<button id="qnext">Другое число</button>
+</div>
+<div id="qmsg" style="margin-top:8px"></div>
+<div class="small" id="qscore"></div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const svg=$('pic'),ang=$('ang'),len=$('len');
+const PRE=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
+const EX={sin:{0:'0',30:'1/2',45:'√2/2',60:'√3/2',90:'1'},cos:{0:'1',30:'√3/2',45:'√2/2',60:'1/2',90:'0'},tg:{0:'0',30:'√3/3',45:'1',60:'√3',90:null},ctg:{0:null,30:'√3',45:'1',60:'√3/3',90:'0'}};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const rad=d=>{if(d===0)return '0';const g=gcd(d,180),n=d/g,m=180/g;if(m===1)return (n===1?'':n)+'π';return (n===1?'':n)+'π/'+m};
+const fx=v=>{if(Math.abs(v)<5e-4)return '0';return v.toFixed(2).replace('.',',').replace('-','−')};
+let deg=135,r=1.41;
+
+const quadOf=d=>{d=((d%360)+360)%360;if(d%90===0)return 0;return Math.floor(d/90)+1};
+const refA=d=>{const q=quadOf(d);return q===1?d:q===2?180-d:q===3?d-180:q===4?360-d:null};
+
+function exact(fn,d){
+  if(!PRE.includes(d))return '';
+  let a=d%180===0?0:(d%90===0?90:refA(d));
+  const v=EX[fn][a];if(v===null)return 'не существует';
+  const s=fn==='sin'?Math.sin(d*Math.PI/180):fn==='cos'?Math.cos(d*Math.PI/180):fn==='tg'?Math.tan(d*Math.PI/180):1/Math.tan(d*Math.PI/180);
+  return 'точно: '+(v!=='0'&&s<0?'−':'')+v;
+}
+
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+
+function draw(){
+  const c=getComputedStyle(document.documentElement);
+  const C=n=>c.getPropertyValue(n).trim();
+  svg.innerHTML='';
+  const g=el('g',{});svg.appendChild(g);
+  for(let i=-2;i<=2;i+=0.5){
+    g.appendChild(el('line',{x1:i,y1:-2.2,x2:i,y2:2.2,stroke:'var(--grid)','stroke-width':0.01}));
+    g.appendChild(el('line',{x1:-2.2,y1:i,x2:2.2,y2:i,stroke:'var(--grid)','stroke-width':0.01}));
+  }
+  g.appendChild(el('line',{x1:-2.2,y1:0,x2:2.2,y2:0,stroke:'var(--axis)','stroke-width':0.015}));
+  g.appendChild(el('line',{x1:0,y1:-2.2,x2:0,y2:2.2,stroke:'var(--axis)','stroke-width':0.015}));
+  [[1,'1'],[-1,'−1']].forEach(([v,t])=>{g.appendChild(el('text',{x:v+0.03,y:0.15,'font-size':0.12,fill:'var(--mute)'},t));g.appendChild(el('text',{x:0.05,y:-v+0.04,'font-size':0.12,fill:'var(--mute)'},t))});
+  [['I',1.6,-1.6],['II',-1.75,-1.6],['III',-1.85,1.75],['IV',1.55,1.75]].forEach(([t,x,y])=>g.appendChild(el('text',{x,y,'font-size':0.2,'font-weight':800,fill:'var(--grid)'},t)));
+  g.appendChild(el('circle',{cx:0,cy:0,r:1,fill:'none',stroke:'var(--axis)','stroke-width':0.015,'stroke-dasharray':'0.04 0.03'}));
+  // tangent and cotangent guide lines
+  g.appendChild(el('line',{x1:1,y1:-2.2,x2:1,y2:2.2,stroke:'var(--tg)','stroke-width':0.008,opacity:0.5}));
+  g.appendChild(el('line',{x1:-2.2,y1:-1,x2:2.2,y2:-1,stroke:'var(--ctg)','stroke-width':0.008,opacity:0.5}));
+  g.appendChild(el('text',{x:1.03,y:-2.05,'font-size':0.11,fill:'var(--tg)'},'линия тангенсов x = 1'));
+  g.appendChild(el('text',{x:-2.15,y:-1.04,'font-size':0.11,fill:'var(--ctg)'},'линия котангенсов y = 1'));
+
+  const t=deg*Math.PI/180,co=Math.cos(t),si=Math.sin(t);
+  const x=r*co,y=r*si;
+  // extended line through O
+  g.appendChild(el('line',{x1:-3*co,y1:3*si,x2:3*co,y2:-3*si,stroke:'var(--axis)','stroke-width':0.008,'stroke-dasharray':'0.03 0.03'}));
+  // tg segment
+  if(Math.abs(co)>1e-3){const tg=si/co;const ty=Math.max(-2.5,Math.min(2.5,tg));
+    g.appendChild(el('line',{x1:1,y1:0,x2:1,y2:-ty,stroke:'var(--tg)','stroke-width':0.045,'stroke-linecap':'round'}));
+    if(Math.abs(tg)<2.1){g.appendChild(el('circle',{cx:1,cy:-tg,r:0.04,fill:'var(--tg)'}));
+      g.appendChild(el('text',{x:1.08,y:-tg/2+0.04,'font-size':0.14,'font-weight':800,fill:'var(--tg)'},'tg'));}}
+  if(Math.abs(si)>1e-3){const ct=co/si;const cx=Math.max(-2.5,Math.min(2.5,ct));
+    g.appendChild(el('line',{x1:0,y1:-1,x2:cx,y2:-1,stroke:'var(--ctg)','stroke-width':0.045,'stroke-linecap':'round'}));
+    if(Math.abs(ct)<2.1){g.appendChild(el('circle',{cx:ct,cy:-1,r:0.04,fill:'var(--ctg)'}));
+      g.appendChild(el('text',{x:ct/2-0.1,y:-1.08,'font-size':0.14,'font-weight':800,fill:'var(--ctg)'},'ctg'));}}
+  // angle arc
+  const ar=0.28,large=deg>180?1:0;
+  if(deg>0)g.appendChild(el('path',{d:`M ${ar} 0 A ${ar} ${ar} 0 ${large} 0 ${ar*co} ${-ar*si}`,fill:'none',stroke:'var(--ink)','stroke-width':0.02}));
+  const mid=t/2;g.appendChild(el('text',{x:0.4*Math.cos(mid)-0.05,y:-0.4*Math.sin(mid)+0.05,'font-size':0.15,'font-weight':800,fill:'var(--ink)'},'φ'));
+  // triangle legs
+  g.appendChild(el('line',{x1:0,y1:0,x2:x,y2:0,stroke:'var(--cos)','stroke-width':0.05,'stroke-linecap':'round'}));
+  g.appendChild(el('line',{x1:x,y1:0,x2:x,y2:-y,stroke:'var(--sin)','stroke-width':0.05,'stroke-linecap':'round'}));
+  g.appendChild(el('text',{x:x/2-0.06,y:y>=0?0.2:-0.08,'font-size':0.15,'font-weight':800,fill:'var(--cos)'},'a'));
+  g.appendChild(el('text',{x:x+(x>=0?0.06:-0.15),y:-y/2+0.05,'font-size':0.15,'font-weight':800,fill:'var(--sin)'},'b'));
+  // radius
+  g.appendChild(el('line',{x1:0,y1:0,x2:x,y2:-y,stroke:'var(--ink)','stroke-width':0.025}));
+  g.appendChild(el('text',{x:x/2+(si>=0?-0.14:0.05),y:-y/2-0.05,'font-size':0.14,'font-weight':800,fill:'var(--ink)'},'r'));
+  // point on unit circle
+  g.appendChild(el('circle',{cx:co,cy:-si,r:0.035,fill:'var(--bg)',stroke:'var(--ink)','stroke-width':0.015}));
+  // P
+  g.appendChild(el('circle',{cx:x,cy:-y,r:0.15,fill:'var(--ink)',opacity:0.12}));
+  g.appendChild(el('circle',{cx:x,cy:-y,r:0.07,fill:'var(--ink)'}));
+  g.appendChild(el('text',{x:x+0.1,y:-y-0.1,'font-size':0.15,'font-weight':800,fill:'var(--ink)'},`P(${fx(x)}; ${fx(y)})`));
+}
+
+function update(){
+  ang.value=deg;len.value=r;
+  $('angT').textContent=`${deg}° = ${PRE.includes(deg)||deg%15===0?rad(deg):(deg*Math.PI/180).toFixed(2).replace('.',',')+' рад'}`;
+  $('lenT').textContent=fx(r);
+  const t=deg*Math.PI/180,co=Math.cos(t),si=Math.sin(t),a=r*co,b=r*si;
+  $('vc').textContent=fx(co);$('vs').textContent=fx(si);
+  $('vt').textContent=Math.abs(co)<1e-3?'нет':fx(si/co);
+  $('vk').textContent=Math.abs(si)<1e-3?'нет':fx(co/si);
+  $('ec').textContent=exact('cos',deg);$('es').textContent=exact('sin',deg);$('et').textContent=exact('tg',deg);$('ek').textContent=exact('ctg',deg);
+  $('frm').innerHTML=`Точка P: <span class="c">a = ${fx(a)}</span> (вбок), <span class="s">b = ${fx(b)}</span> (вверх).<br>`+
+    (Math.abs(a)<1e-3?`<span class="t">tg = b / a = ${fx(b)} / 0</span> — на ноль делить нельзя, tg нет.`:
+    `<span class="t">tg = b / a = ${fx(b)} / ${fx(a)} = ${fx(b/a)}</span>`);
+  const q=quadOf(deg),al=refA(deg);
+  const sa=a>1e-3?'+':a<-1e-3?'−':'0',sb=b>1e-3?'+':b<-1e-3?'−':'0';
+  let s;
+  if(q===0){s=`Точка лежит на оси, угол виден сразу: <b>φ = ${deg}° = ${rad(deg)}</b>.`}
+  else{
+    const rule={1:'φ = α',2:'φ = 180° − α',3:'φ = 180° + α',4:'φ = 360° − α (или −α)'}[q];
+    s=`1) Опорный угол α: |b / a| = ${fx(Math.abs(b/a))} → α = ${al}°${PRE.includes(deg)?' = '+rad(al):''}.<br>2) Знаки a: ${sa}, b: ${sb} → ${['','I','II','III','IV'][q]} четверть → ${rule} = <b>${deg}°</b>.`;
+  }
+  $('steps').innerHTML=s;
+  const Q=[[2,'II: a −, b +','φ = 180° − α'],[1,'I: a +, b +','φ = α'],[3,'III: a −, b −','φ = 180° + α'],[4,'IV: a +, b −','φ = 360° − α']];
+  $('quad').innerHTML=Q.map(([n,t,f])=>`<div class="q${q===n?' on':''}">${t}<br>${f}<br>tg ${n===1||n===3?'+':'−'}</div>`).join('');
+  document.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',+b.dataset.d===deg));
+  draw();
+}
+
+$('pre').innerHTML=PRE.map(d=>`<button data-d="${d}">${d}°</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b){deg=+b.dataset.d;update()}});
+ang.addEventListener('input',()=>{deg=+ang.value;update()});
+len.addEventListener('input',()=>{r=+len.value;update()});
+
+let drag=false;
+function pick(e){
+  const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;
+  const q=p.matrixTransform(svg.getScreenCTM().inverse());
+  const x=q.x,y=-q.y;let d=Math.round(Math.atan2(y,x)*180/Math.PI);if(d<0)d+=360;
+  for(const s of PRE.concat(360))if(Math.abs(d-s)<=2){d=s%360;break}
+  deg=d%360;r=Math.max(0.3,Math.min(1.9,Math.hypot(x,y)));update();
+}
+svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);pick(e)});
+svg.addEventListener('pointermove',e=>{if(drag)pick(e)});
+svg.addEventListener('pointerup',()=>drag=false);
+svg.addEventListener('pointercancel',()=>drag=false);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// quiz
+const S3='√3';
+const TASKS=[['1 + i',45],['−1 + i',135],['−1 − i',225],['1 − i',315],[S3+' + i',30],['1 + '+S3+'i',60],['−'+S3+' + i',150],['−1 + '+S3+'i',120],['−'+S3+' − i',210],['−1 − '+S3+'i',240],['1 − '+S3+'i',300],[S3+' − i',330],['2i',90],['−3',180],['−4i',270],['5',0],['2 + 2i',45],['−3 + 3i',135]];
+let cur=null,ok=0,all=0;
+function next(){let n;do{n=TASKS[Math.floor(Math.random()*TASKS.length)]}while(n===cur);cur=n;$('qz').textContent='z = '+n[0];$('qin').value='';$('qmsg').textContent=''}
+$('qnext').addEventListener('click',next);
+$('qhint').addEventListener('click',()=>{const d=cur[1],q=quadOf(d);$('qmsg').style.color='var(--mute)';
+  $('qmsg').textContent=q===0?'Точка на оси — нарисуй её и посмотри, куда она смотрит.':`Нарисуй точку: это ${['','I','II','III','IV'][q]} четверть. Опорный угол α = ${refA(d)}°. Какое правило для этой четверти?`});
+function check(){const v=parseFloat(String($('qin').value).replace(',','.'));if(isNaN(v))return;all++;
+  const good=((Math.round(v)%360)+360)%360===cur[1];if(good)ok++;
+  $('qmsg').style.color=good?'var(--ok)':'var(--sin)';
+  $('qmsg').textContent=good?`Верно! φ = ${cur[1]}° = ${rad(cur[1])}. Посмотри её на рисунке выше.`:'Не то. Нажми «Подсказка» или нарисуй точку.';
+  if(good){deg=cur[1];update()}
+  $('qscore').textContent=`Решено верно: ${ok} из ${all}`}
+$('qchk').addEventListener('click',check);
+$('qin').addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+next();update();
+}
+</script>
+</body>
+</html>
