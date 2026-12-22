@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Математика для КН — тренажёр</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6fa,#11131c);--card:light-dark(#fff,#1b1e2b);--ink:light-dark(#1b1d29,#e8e9f1);--mute:light-dark(#6a6f82,#9a9fb5);--line:light-dark(#e2e4ec,#2c3042);--acc:light-dark(#3b4fd8,#5b6cf0);--ok:light-dark(#18864b,#4fd08a);--okbg:light-dark(#e3f6ea,#15301f);--bad:light-dark(#c9372c,#ff7a6e);--badbg:light-dark(#fde8e6,#3a1c1a);--hl:light-dark(#fff4c2,#3a3315)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:14px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs button small{opacity:.75;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+details summary{cursor:pointer;font-weight:600}
+details div{margin-top:8px;font-size:15px}
+.task{font-size:17px}
+.big{font:700 22px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.06em;background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0;word-break:break-all}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input{width:100%;font:18px ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.row button{font:inherit;font-weight:600;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.row button.pr{background:var(--acc);border-color:var(--acc);color:#fff}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb>b{display:block;margin-bottom:4px}
+ol.steps{padding-left:22px;margin:8px 0 0}
+ol.steps li{margin:0 0 6px}
+ol.steps li.hl{background:var(--hl);border-radius:6px;padding:2px 6px}
+code,.m{font-family:ui-monospace,Consolas,monospace}
+table{border-collapse:collapse;font:14px ui-monospace,Consolas,monospace;margin:8px 0;overflow-x:auto;display:block}
+td,th{border:1px solid var(--line);padding:4px 8px;text-align:center}
+.score{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Математика для КН — тренажёр</h1>
+<p class="sub">Задачи как в контрольной. Решай сам, жми «Проверить». Если ошибся, увидишь, на каком шаге, и полное решение.</p>
+<div class="tabs" id="tabs"></div>
+<div class="card"><details id="th"><summary>Как решать (теория коротко)</summary><div id="theory"></div></details></div>
+<div class="card">
+  <div class="task" id="task"></div>
+  <div id="inputs"></div>
+  <div class="row">
+    <button class="pr" id="check">Проверить</button>
+    <button id="hint">Подсказка</button>
+    <button id="sol">Решение</button>
+    <button id="new">Новая задача</button>
+  </div>
+  <div id="fb"></div>
+  <div class="score" id="score" style="margin-top:10px"></div>
+</div>
+</main>
+<script>
+"use strict";
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const mod=(a,n)=>((a%n)+n)%n;
+const digits=s=>(s.match(/-?\d+/g)||[]).map(Number);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+/* ---------- extended Euclid as a table ---------- */
+function extTable(a,b){
+  const rows=[{r:a,q:"",u:1,v:0},{r:b,q:"",u:0,v:1}];
+  while(rows[rows.length-1].r!==0){
+    const p=rows[rows.length-2],c=rows[rows.length-1],q=Math.floor(p.r/c.r);
+    c.q=q;rows.push({r:p.r-q*c.r,q:"",u:p.u-q*c.u,v:p.v-q*c.v});
+  }
+  const g=rows[rows.length-2];
+  return{rows,g:g.r,u:g.u,v:g.v};
+}
+function tableHTML(rows,a,b){
+  return `<table><tr><th>остаток r</th><th>частное q</th><th>u (при ${a})</th><th>v (при ${b})</th></tr>`+
+    rows.map((x,i)=>`<tr><td>${x.r}</td><td>${x.q}</td><td>${i===rows.length-1?"":x.u}</td><td>${i===rows.length-1?"":x.v}</td></tr>`).join("")+"</table>";
+}
+
+/* ---------- LZW ---------- */
+const BASE=["a","b","c","d"];
+function lzwCompress(s){
+  const d=new Map(BASE.map((c,i)=>[c,i]));let next=4,w=s[0];const out=[],steps=[];
+  for(let i=1;i<s.length;i++){
+    const c=s[i];
+    if(d.has(w+c)){steps.push({t:`кусок <b>${w}</b>, следующая <b>${c}</b> → «${w+c}» уже есть (${d.get(w+c)}) → удлиняем кусок до <b>${w+c}</b>`,o:null});w+=c}
+    else{out.push(d.get(w));steps.push({t:`кусок <b>${w}</b>, следующая <b>${c}</b> → «${w+c}» нет → выдаём <b>${d.get(w)}</b>, добавляем <b>${next} = ${w+c}</b>, кусок = <b>${c}</b>`,o:out.length-1});d.set(w+c,next++);w=c}
+  }
+  out.push(d.get(w));steps.push({t:`строка кончилась → выдаём номер куска <b>${w}</b>: <b>${d.get(w)}</b>`,o:out.length-1});
+  return{out,steps};
+}
+function lzwDecode(codes){
+  const d=BASE.slice();let prev=null,res="",special=false;const steps=[];
+  for(const k of codes){
+    let w,t;
+    if(k<d.length){w=d[k];t=`код <b>${k}</b> есть в словаре → «<b>${w}</b>»`}
+    else{w=prev+prev[0];special=true;t=`код <b>${k}</b> ещё НЕТ (это следующий свободный номер) → особый случай: предыдущее «${prev}» + его первая буква «${prev[0]}» = «<b>${w}</b>»`}
+    if(prev!==null){t+=`; добавляем <b>${d.length} = ${prev}+${w[0]} = ${prev+w[0]}</b>`;d.push(prev+w[0])}
+    else t+="; первый код — в словарь ничего не добавляем";
+    steps.push({t,from:res.length,len:w.length});res+=w;prev=w;
+  }
+  return{res,steps,special};
+}
+function randStr(n,alpha){let s="",p=alpha[0];for(let i=0;i<n;i++){p=Math.random()<.45?p:alpha[R(0,alpha.length-1)];s+=p}return s}
+
+/* ---------- binary16 ---------- */
+function b16gen(allowNeg){
+  const s=allowNeg?R(0,1):0,e=R(-4,5),m=R(0,15)<<6;
+  const val=(s?-1:1)*(1+m/1024)*Math.pow(2,e);
+  const bits=(s<<15)|((e+15)<<10)|m;
+  return{s,e,m,val,hex:bits.toString(16).toUpperCase().padStart(4,"0"),bits:bits.toString(2).padStart(16,"0")};
+}
+function binOf(x){ // x = {e,m}, positive
+  const full=(1024+x.m).toString(2);let ip,fp;
+  if(x.e>=0){ip=full.slice(0,x.e+1);fp=full.slice(x.e+1)}else{ip="0";fp="0".repeat(-x.e-1)+full}
+  fp=fp.replace(/0+$/,"");return ip+(fp?","+fp:"");
+}
+const mantStr=m=>(m.toString(2).padStart(10,"0").replace(/0+$/,"")||"0");
+const fmt=v=>String(v).replace(".",",");
+
+/* ---------- topics ---------- */
+const T={
+merge:{name:"Слияние",theory:`<p>Нерекурсивная сортировка слиянием: группы растут 1 → 2 → 4 → 8.</p><ol><li><b>Итерация 1</b>: делим на пары соседей (1–2, 3–4, 5–6, 7–8), в каждой паре меньшее вперёд. Числа из разных пар не смешиваем.</li><li><b>Итерация 2</b>: склеиваем пары по две в четвёрки. Смотрим на первые числа двух пар, берём меньшее, повторяем.</li></ol>`,
+ gen(){const a=shuf([1,2,3,4,5,6,7,8]);const i1=[];for(let k=0;k<8;k+=2)i1.push(...[a[k],a[k+1]].sort((x,y)=>x-y));const i2=[...i1.slice(0,4)].sort((x,y)=>x-y).concat(i1.slice(4).sort((x,y)=>x-y));return{a,i1,i2}},
+ task:t=>`Примени две итерации нерекурсивной сортировки слиянием (по возрастанию):<div class="big">${t.a.join(" ")}</div>`,
+ inputs:[["После итерации 1","например: 1 2 | 5 8 | 3 7 | 4 6"],["После итерации 2","например: 1 2 5 8 | 3 4 6 7"]],
+ check(t,v){const a=digits(v[0]),b=digits(v[1]);const e1=a.join()!==t.i1.join(),e2=b.join()!==t.i2.join();return{ok:!e1&&!e2,msg:e1?"Ошибка в итерации 1. Проверь каждую пару соседей отдельно.":e2?"Итерация 1 верна, ошибка в итерации 2 (склейка пар в четвёрки).":"",hl:e1?0:1}},
+ steps(t){const p=[];for(let k=0;k<8;k+=2)p.push(`(${t.a[k]} ${t.a[k+1]}) → ${Math.min(t.a[k],t.a[k+1])} ${Math.max(t.a[k],t.a[k+1])}`);
+  return[`Итерация 1, пары соседей: ${p.join(", ")}. Итог: <b>${t.i1.slice(0,2).join(" ")} | ${t.i1.slice(2,4).join(" ")} | ${t.i1.slice(4,6).join(" ")} | ${t.i1.slice(6).join(" ")}</b>`,
+  `Итерация 2: склеиваем (${t.i1.slice(0,2).join(" ")}) и (${t.i1.slice(2,4).join(" ")}) → ${t.i2.slice(0,4).join(" ")}; склеиваем (${t.i1.slice(4,6).join(" ")}) и (${t.i1.slice(6).join(" ")}) → ${t.i2.slice(4).join(" ")}. Итог: <b>${t.i2.slice(0,4).join(" ")} | ${t.i2.slice(4).join(" ")}</b>`]}},
+qsort:{name:"Qsort",theory:`<p>Одна итерация Qsort: берём <b>первый</b> элемент как опорный.</p><ol><li>Идём по остальным числам слева направо.</li><li>Меньше опорного — в левую кучку, больше — в правую, в том порядке, как встретились.</li><li>Ответ: левая кучка, опорный, правая кучка. Внутри кучек НЕ сортируем.</li></ol><p><i>Если в твоём задании опорный выбирается иначе (например, средний), спроси у преподавателя или Claude.</i></p>`,
+ gen(){const a=shuf([1,2,3,4,5,6,7,8,9]),p=a[0];return{a,p,l:a.slice(1).filter(x=>x<p),r:a.slice(1).filter(x=>x>p)}},
+ task:t=>`Примени одну итерацию Qsort (по возрастанию), опорный — первый элемент:<div class="big">${t.a.join(" ")}</div>`,
+ inputs:[["Результат","например: 2 1 3 | 4 | 7 6 5"]],
+ check(t,v){const a=digits(v[0]),ans=[...t.l,t.p,...t.r];const ok=a.join()===ans.join();let msg="";if(!ok){if(a.length!==9)msg="Должно быть ровно 9 чисел.";else if(a[t.l.length]!==t.p)msg=`Опорное ${t.p} должно стоять на месте №${t.l.length+1}: слева от него ровно ${t.l.length} чисел меньше ${t.p}.`;else msg="Порядок внутри кучек должен быть как в исходной строке (не сортируй их!)."}return{ok,msg,hl:a[t.l.length]!==t.p?0:1}},
+ steps(t){return[`Опорное = <b>${t.p}</b>. Идём по остальным: ${t.a.slice(1).map(x=>x<t.p?`${x}&lt;${t.p} → влево`:`${x}&gt;${t.p} → вправо`).join("; ")}`,`Левая кучка (в порядке появления): <b>${t.l.join(" ")||"пусто"}</b>, правая: <b>${t.r.join(" ")||"пусто"}</b>`,`Ответ: <b>${t.l.join(" ")} | ${t.p} | ${t.r.join(" ")}</b>`]}},
+lzwc:{name:"LZW сжатие",theory:`<p>Начальный словарь: 0-a, 1-b, 2-c, 3-d. Новые номера с 4.</p><ol><li>Есть текущий кусок (вначале — первая буква). Смотрим следующую букву.</li><li>Если «кусок+буква» есть в словаре — удлиняем кусок.</li><li>Если нет — выдаём номер куска, добавляем «кусок+буква» новым номером, кусок = эта буква.</li><li>В конце выдаём номер последнего куска.</li></ol>`,
+ gen(){const s=randStr(R(12,15),["a","b","c"]);return{s,...lzwCompress(s)}},
+ task:t=>`Начальный словарь: (0-a), (1-b), (2-c), (3-d). Сожми по алгоритму LZW:<div class="big">${t.s}</div>`,
+ inputs:[["Коды через пробел","например: 0 1 0 4 0"]],
+ check(t,v){const a=digits(v[0]);const ok=a.join()===t.out.join();let i=0;while(i<a.length&&a[i]===t.out[i])i++;
+  const si=t.steps.findIndex(x=>x.o===i);return{ok,msg:ok?"":i<t.out.length?`Первые ${i} код(ов) верны, ошибка в коде №${i+1}. Смотри выделенный шаг.`:"Лишние коды в конце.",hl:si}},
+ steps:t=>t.steps.map(x=>x.t).concat([`Ответ: <b>${t.out.join(" ")}</b>`])},
+lzwd:{name:"LZW распаковка",theory:`<p>Начальный словарь: 0-a, 1-b, 2-c, 3-d. Новые номера с 4.</p><ol><li>Читаешь код, выписываешь его слово.</li><li>В словарь добавляешь: <b>предыдущее слово + первая буква текущего</b> (кроме самого первого кода).</li><li><b>Особый случай</b>: код, которого ещё нет (ровно следующий свободный номер). Его слово = <b>предыдущее слово + первая буква предыдущего</b>.</li></ol>`,
+ gen(){let r;for(let k=0;k<800;k++){const s=randStr(R(10,14),["a","b","c","d"].slice(0,R(2,4)));const c=lzwCompress(s).out;r=lzwDecode(c);if(r.special&&c.length>=7&&c.length<=11)return{codes:c,...r}}return{codes:lzwCompress("abababab").out,...lzwDecode(lzwCompress("abababab").out)}},
+ task:t=>`Начальный словарь: (0-a), (1-b), (2-c), (3-d). Разархивируй по алгоритму LZW:<div class="big">${t.codes.join(" ")}</div>`,
+ inputs:[["Строка","например: abaaba"]],
+ check(t,v){const a=v[0].toLowerCase().replace(/[^a-d]/g,"");const ok=a===t.res;let i=0;while(i<a.length&&a[i]===t.res[i])i++;
+  const si=t.steps.findIndex(x=>i>=x.from&&i<x.from+x.len);return{ok,msg:ok?"":`Расхождение с буквы №${i+1}. Её даёт код ${t.codes[si]??"?"} (шаг ${si+1}).`,hl:si}},
+ steps:t=>t.steps.map(x=>x.t).concat([`Склеиваем слова: <b>${t.res}</b>`])},
+b16d:{name:"binary16 → число",theory:`<p>16 бит: <b>1</b> бит знака | <b>5</b> бит порядка | <b>10</b> бит мантиссы.</p><ol><li>Каждую hex-цифру переводим в 4 бита (C=1100, 4=0100, 0=0000...).</li><li>Знак: 0 — плюс, 1 — минус.</li><li>Порядок E (5 бит) в десятичное, <b>p = E − 15</b>.</li><li>Мантисса: пишем <b>1,</b> и дальше 10 бит (нули в конце можно отбросить).</li><li>Число = ± 1,мантисса₂ × 2<sup>p</sup>: сдвигаем запятую на p вправо (или влево, если p&lt;0) и переводим в десятичное.</li></ol>`,
+ gen:()=>b16gen(true),
+ task:t=>`binary16: левый бит — знак, затем 5 бит порядка со сдвигом 15, затем 10 бит мантиссы без единицы. Чему равно в десятичной записи:<div class="big">${t.hex}</div>`,
+ inputs:[["Десятичное число","например: -4,75"]],
+ check(t,v){const x=parseFloat(v[0].replace(",",".").replace(/\s/g,""));const ok=Math.abs(x-t.val)<1e-9;let msg="",hl=-1;
+  if(!ok){if(Math.abs(Math.abs(x)-Math.abs(t.val))<1e-9){msg="Модуль верный, знак нет. Посмотри на самый левый бит.";hl=1}else msg="Неверно. Сверь по шагам: биты, порядок, мантиссу.";}return{ok,msg,hl}},
+ steps(t){const b=t.bits,E=t.e+15;return[`${t.hex.split("").map(h=>h+" = "+parseInt(h,16).toString(2).padStart(4,"0")).join(", ")} → <span class="m">${b}</span>`,
+  `Делим 1 | 5 | 10: <span class="m">${b[0]} | ${b.slice(1,6)} | ${b.slice(6)}</span>. Знак ${b[0]} → <b>${t.s?"минус":"плюс"}</b>`,
+  `Порядок ${b.slice(1,6)}₂ = ${E}, p = ${E} − 15 = <b>${t.e}</b>`,
+  `Мантисса: 1,${mantStr(t.m)}₂`,
+  `Сдвигаем запятую на ${Math.abs(t.e)} ${t.e>=0?"вправо":"влево"}: ${binOf(t)}₂ = <b>${fmt(Math.abs(t.val))}</b>`,
+  `Ответ: <b>${fmt(t.val)}</b>`]}},
+b16e:{name:"число → binary16",theory:`<ol><li>Переводим число в двоичное. Дробную часть: умножаем на 2, целая часть результата — очередная цифра (0,625×2=1,25 → 1; 0,25×2=0,5 → 0; 0,5×2=1 → 1; итого 0,101₂).</li><li>Нормализуем: двигаем запятую, чтобы было 1,xxx × 2<sup>p</sup>.</li><li>Порядок: E = p + 15, пишем 5 битами.</li><li>Мантисса: то, что после «1,», дополняем нулями до 10 бит.</li><li>Собираем знак|E|мантисса, режем по 4 бита, каждую четвёрку в hex.</li></ol>`,
+ gen:()=>b16gen(Math.random()<.25),
+ task:t=>`binary16 (знак | 5 бит порядка со сдвигом 15 | 10 бит мантиссы без единицы). Какое машинное число соответствует числу <div class="big">${fmt(t.val)}</div>Ответ в шестнадцатеричном формате.`,
+ inputs:[["Hex","например: 3A40"]],
+ check(t,v){const a=v[0].toUpperCase().replace(/^0X/,"").replace(/[^0-9A-F]/g,"");const ok=a===t.hex;let msg="",hl=-1;
+  if(!ok&&/^[0-9A-F]{4}$/.test(a)){const bb=parseInt(a,16).toString(2).padStart(16,"0");if(bb[0]!==t.bits[0]){msg="Неверный бит знака.";hl=4}else if(bb.slice(1,6)!==t.bits.slice(1,6)){msg="Неверный порядок (5 бит после знака). Не забудь +15.";hl=2}else{msg="Знак и порядок верны, ошибка в мантиссе.";hl=3}}else if(!ok)msg="Нужно ровно 4 hex-цифры.";return{ok,msg,hl}},
+ steps(t){const b=t.bits,E=t.e+15;return[`${fmt(Math.abs(t.val))} = ${binOf(t)}₂`,
+  `Нормализуем: 1,${mantStr(t.m)}₂ × 2<sup>${t.e}</sup>, p = <b>${t.e}</b>`,
+  `E = ${t.e} + 15 = ${E} = <span class="m">${b.slice(1,6)}</span>₂`,
+  `Мантисса (после «1,», до 10 бит): <span class="m">${b.slice(6)}</span>`,
+  `Знак ${t.s?"минус → 1":"плюс → 0"}. Собираем: <span class="m">${b[0]} ${b.slice(1,6)} ${b.slice(6)}</span> → по 4: <span class="m">${b.match(/.{4}/g).join(" ")}</span>`,
+  `В hex: <b>${t.hex}</b>`]}},
+bez:{name:"Безу",theory:`<p>Найти u, v: a·u + b·v = НОД(a,b), v — наименьшее положительное.</p><ol><li>Таблица: первые строки (a; u=1; v=0) и (b; u=0; v=1).</li><li>q = целая часть (верхний r / нижний r). Новая строка = верхняя − q × нижняя (для r, u и v одинаково).</li><li>Повторяем, пока r не станет 0. Строка перед нулём: r = НОД, и её u, v — ответ.</li><li>Сдвиг: v + k·(a/НОД), u − k·(b/НОД). Подбираем k, чтобы v стало наименьшим положительным.</li><li>Проверка: a·u + b·v = НОД.</li></ol>`,
+ gen(){let a,b;do{a=R(1000,9999);b=R(100,a-1)}while(gcd(a,b)>30);const x=extTable(a,b),s=a/x.g;let v=mod(x.v,s);if(v===0)v=s;const k=(v-x.v)/s,u=x.u-k*(b/x.g);return{a,b,...x,s,V:v,U:u,k}},
+ task:t=>`Найдите u и v в соотношении Безу так, чтобы v было наименьшим положительным:<div class="big">${t.a}·u + ${t.b}·v = НОД(${t.a}, ${t.b})</div>`,
+ inputs:[["u",""],["v",""]],
+ check(t,v){const u=digits(v[0])[0],w=digits(v[1])[0];const ok=u===t.U&&w===t.V;let msg="",hl=-1;
+  if(!ok){if(u!==undefined&&w!==undefined&&t.a*u+t.b*w===t.g){msg=`Равенство выполняется, но v не наименьшее положительное. Сдвигай v на ±${t.s}, u на ∓${t.b/t.g}.`;hl=3}else{msg=`a·u + b·v должно быть равно НОД = ${t.g}. У тебя получается ${u!==undefined&&w!==undefined?t.a*u+t.b*w:"?"}.`;hl=1}}return{ok,msg,hl}},
+ steps(t){return[`Строим таблицу (новая строка = верхняя − q × нижняя):${tableHTML(t.rows,t.a,t.b)}`,
+  `Строка перед нулём: НОД = <b>${t.g}</b>, u = ${t.u}, v = ${t.v}. Проверка: ${t.a}·(${t.u}) + ${t.b}·(${t.v}) = ${t.a*t.u+t.b*t.v}`,
+  `Шаг сдвига для v: a/НОД = ${t.s}, для u: b/НОД = ${t.b/t.g}`,
+  `Наименьшее положительное v = ${t.v} ${t.k>=0?"+":"−"} ${Math.abs(t.k)}·${t.s} = <b>${t.V}</b>, тогда u = ${t.u} ${t.k>=0?"−":"+"} ${Math.abs(t.k)}·${t.b/t.g} = <b>${t.U}</b>`,
+  `Проверка: ${t.a}·(${t.U}) + ${t.b}·${t.V} = ${t.a*t.U+t.b*t.V}. Ответ: <b>u = ${t.U}, v = ${t.V}</b>`]}},
+zn:{name:"Уравнение в Z₁₀₀",theory:`<p>Решить a·x + b = 0 в Z₁₀₀ (всё по модулю 100).</p><ol><li>Переносим: a·x = −b. По модулю 100: −b = 100 − b.</li><li>Находим обратный к a: такое a⁻¹, что a·a⁻¹ = 1 (mod 100). Ищем через таблицу Безу для (100, a): число в столбце при a и есть обратный (если отрицательное, +100).</li><li>x = (100 − b)·a⁻¹ mod 100.</li><li>Проверка: a·x + b делится на 100.</li></ol>`,
+ gen(){let a;do{a=R(3,99)}while(gcd(a,100)!==1);const b=R(1,99),c=100-b,x=extTable(100,a),inv=mod(x.v,100),X=mod(c*inv,100);return{a,b,c,rows:x.rows,raw:x.v,inv,X}},
+ task:t=>`Решите уравнение в Z₁₀₀:<div class="big">${t.a}·x + ${t.b} = 0</div>`,
+ inputs:[["x",""]],
+ check(t,v){const x=digits(v[0])[0];const ok=x!==undefined&&mod(x,100)===t.X;return{ok,msg:ok?"":`Проверь: ${t.a}·${x??"?"} + ${t.b} = ${x!==undefined?t.a*x+t.b:"?"} — должно делиться на 100.`,hl:-1}},
+ steps(t){return[`Переносим: ${t.a}·x = −${t.b} = <b>${t.c}</b> (mod 100)`,
+  `Обратный к ${t.a} через таблицу для (100, ${t.a}):${tableHTML(t.rows,100,t.a)}В столбце при ${t.a} строка с остатком 1: ${t.raw}${t.raw<0?` → +100 = ${t.inv}`:""}. Обратный = <b>${t.inv}</b> (проверка: ${t.a}·${t.inv} = ${t.a*t.inv}, остаток от 100 = ${t.a*t.inv%100})`,
+  `x = ${t.c}·${t.inv} = ${t.c*t.inv} → mod 100 = <b>${t.X}</b>`,
+  `Проверка: ${t.a}·${t.X} + ${t.b} = ${t.a*t.X+t.b} — делится на 100 ✓`]}}
+};
+const ORDER=["merge","qsort","lzwc","lzwd","b16d","b16e","bez","zn"];
+let SC={};try{SC=JSON.parse(localStorage.getItem("kn-sc"))||{}}catch(e){}
+let cur=ORDER[0],task=null,shown=false;
+const $=id=>document.getElementById(id);
+function tabs(){$("tabs").innerHTML=ORDER.map(k=>{const s=SC[k];return`<button class="${k===cur?"on":""}" data-k="${k}">${T[k].name}${s?`<small>${s.ok}/${s.all}</small>`:""}</button>`}).join("")}
+function load(k){cur=k;const t=T[k];task=t.gen();shown=false;tabs();$("theory").innerHTML=t.theory;$("task").innerHTML=t.task(task);
+  $("inputs").innerHTML=t.inputs.map((x,i)=>`<label>${x[0]}</label><input id="in${i}" placeholder="${x[1]}" autocomplete="off" inputmode="${k==="lzwd"||k==="b16e"?"text":"text"}">`).join("");$("fb").innerHTML="";score()}
+function score(){const s=SC[cur];$("score").textContent=s?`По этой теме: верно ${s.ok} из ${s.all}`:""}
+function stepsHTML(hl){return`<ol class="steps">${T[cur].steps(task).map((x,i)=>`<li class="${i===hl?"hl":""}">${x}</li>`).join("")}</ol>`}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)load(b.dataset.k)});
+$("new").onclick=()=>load(cur);
+$("check").onclick=()=>{const v=T[cur].inputs.map((x,i)=>$("in"+i).value);if(v.every(x=>!x.trim()))return;
+  const r=T[cur].check(task,v);if(!shown){const s=SC[cur]||(SC[cur]={ok:0,all:0});s.all++;if(r.ok)s.ok++;try{localStorage.setItem("kn-sc",JSON.stringify(SC))}catch(e){}shown=true;tabs();score()}
+  $("fb").innerHTML=r.ok?`<div class="fb ok"><b>✅ Верно!</b>Жми «Новая задача».</div>`:`<div class="fb bad"><b>❌ ${r.msg}</b>Полное решение (жёлтым — где ошибка):${stepsHTML(r.hl)}</div>`};
+$("hint").onclick=()=>{$("fb").innerHTML=`<div class="fb ok"><b>Подсказка — первый шаг:</b><ol class="steps"><li>${T[cur].steps(task)[0]}</li></ol></div>`};
+$("sol").onclick=()=>{shown=true;$("fb").innerHTML=`<div class="fb ok"><b>Решение:</b>${stepsHTML(-1)}</div>`};
+load(cur);
+</script>
+</body>
+</html>
